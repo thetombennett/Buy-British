@@ -226,6 +226,7 @@ PAGE_FOR_MERCHANT = {"101517": ["health-beauty"], "26373": ["bags", "clothing"],
                      "112254": ["food"], "11300": ["outdoors"], "36890": ["outdoors"],
                      "5010": ["clothing", "outdoors"], "114768": ["crafts"], "75682": ["food"],
                      "24469": ["bags", "clothing"], "125558": ["clothing"],
+                     "123482": ["bags"], "28863": ["food"], "3578": ["food"],
                      "direct:mous": ["tech"],
                      # Multi-brand retailers can place each maker separately, keyed "<id>:<feed brand>".
                      "3651:Kite Clothing": ["clothing"]}

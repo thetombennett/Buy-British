@@ -487,6 +487,52 @@ BRANDS = {
         "only_brands": {"Hudson"},
         "exclude": r"gift card|gift voucher|shoe care|polish|insole",
     },
+    "123482": {
+        "name": "TUSTING",
+        "tier": "gold",
+        "status": "claimed",
+        "reason": "British brand, made in Britain",
+        "origin": "Made in Buckinghamshire",
+        "summary": "A family-run leather goods maker since 1875, now run by the fifth generation of the Tusting family. "
+                   "It says every bag is designed and made from start to finish in its own factory on the borders of "
+                   "Buckinghamshire, Bedfordshire and Northamptonshire.",
+        "source": "https://www.tusting.co.uk/pages/the-tusting-difference",
+        "facts": [("Founded", "1875"), ("Owned by", "The Tusting family"), ("Makes in", "Its own factory in Lavendon, Buckinghamshire")],
+        "direct": True,
+        "only_brands": {"Tusting", "TUSTING"},
+        "exclude": r"gift card|gift voucher|bespoke|repair|adjustment",
+    },
+    "28863": {
+        "name": "Rounton Coffee",
+        "tier": "silver",
+        "status": "claimed",
+        "reason": "British brand, made abroad",
+        "origin": "Roasted in North Yorkshire",
+        "summary": "An independent speciality coffee roaster founded in 2013, roasting in a converted granary in East "
+                   "Rounton, North Yorkshire. Its beans are grown abroad, and roasting doesn't count as making under our rules.",
+        "source": "https://www.bdaily.co.uk/articles/2026/06/04/five-minutes-with-david-beattie-rounton-coffee",
+        "facts": [("Founded", "2013"), ("Based in", "East Rounton, North Yorkshire"), ("Makes in", "Beans grown abroad, roasted in Yorkshire")],
+        "direct": True,
+        # The shop also sells other makers' machines, grinders and teas: only its own coffee is listed.
+        "only_brands": {"Rounton Coffee"},
+        "exclude": r"gift card|gift voucher",
+    },
+    "3578": {
+        "name": "Twinings",
+        "tier": "silver",
+        "status": "claimed",
+        "reason": "British brand, made abroad",
+        "origin": "Blended in Andover, tea grown abroad",
+        "summary": "A London tea company founded on the Strand in 1706, now based in Andover, Hampshire, and owned by "
+                   "Associated British Foods since 1964. Its tea is grown abroad, and much production moved to China "
+                   "and Poland in 2011; blending and packing in Andover doesn't count as making under our rules.",
+        "source": "https://en.wikipedia.org/wiki/Twinings",
+        "facts": [("Founded", "1706, London"), ("Owned by", "Associated British Foods"), ("Makes in", "Tea grown abroad; blended in Andover, China and Poland")],
+        "direct": True,
+        # Ovaltine, Options and KeepCup products in the feed are other brands and are not listed.
+        "only_brands": {"Twinings", "Twinings UK"},
+        "exclude": r"gift card|gift voucher|gift bag|gift wrap|cooksmart",
+    },
     "3651": {
         "retailer": "Ethical Superstore",
         # A retailer of about 550 brands: each brand is judged on its own. Brands checked
