@@ -1,8 +1,8 @@
 # Daily feed refresh: status
 
-Run at 2026-12-09 13:16 UTC. Prices checked 2026-12-09 13:15 UTC.
+Run at 2026-12-09 13:18 UTC. Prices checked 2026-12-09 13:17 UTC.
 
-**New merchants needing a medal rating:** Rounton Coffee (28863), TUSTING (123482), Twinings Teashop (3578)
+**New merchants needing a medal rating:** none
 
 | Merchant | Awin ID | Offers | In stock | Listed | Status |
 |---|---|---:|---:|---:|---|
@@ -18,114 +18,15 @@ Run at 2026-12-09 13:16 UTC. Prices checked 2026-12-09 13:15 UTC.
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
 | Proviz | 5010 | 868 | 696 | 868 | rated |
 | Ribble Cycles | 5923 | 729 | 708 | 373 | rated |
-| Rounton Coffee | 28863 | 556 | 150 | 0 | **NEW: needs a medal rating** |
+| Rounton Coffee | 28863 | 556 | 150 | 306 | rated |
 | Scottish Fine Soaps UK | 101517 | 264 | 223 | 257 | rated |
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
 | The Cornish Seaweed Bath Company | 118257 | 119 | 108 | 101 | rated |
 | The Great British Yarn Company | 114768 | 2,708 | 1,944 | 2,703 | rated |
-| TUSTING | 123482 | 55 | 0 | 0 | **NEW: needs a medal rating** |
-| Twinings Teashop | 3578 | 598 | 563 | 0 | **NEW: needs a medal rating** |
+| TUSTING | 123482 | 55 | 0 | 16 | rated |
+| Twinings Teashop | 3578 | 598 | 563 | 536 | rated |
 | Wave SUPs | 36890 | 136 | 101 | 136 | rated |
-
-## New: TUSTING (123482)
-
-Feed brands: Tusting (55)
-
-Categories:  (38), Arts & Entertainment > Party & Celebration > Gift Giving > Greeting & Note Cards (7), Luggage & Bags (4), Clothing & Accessories > Handbags, Wallets & Cases > Handbags (3), Office Supplies > General Office Supplies > Paper Products > Notebooks & Notepads (2), Clothing & Accessories > Handbag & Wallet Accessories (1)
-
-Sample products:
-- a5 journal refill | Tusting | £15.0 | out_of_stock
-- bespoke commission | Tusting | £455.0 | out_of_stock
-- tan lanyard | Tusting | £30.0 | out_of_stock
-- bespoke adjustments | Tusting | £75.0 | out_of_stock
-- bespoke adjustments | Tusting | £75.0 | out_of_stock
-- physical gift voucher | Tusting | £200.0 | out_of_stock
-- midnight savannah | Tusting | £665.0 | out_of_stock
-- physical gift voucher | Tusting | £50.0 | out_of_stock
-- physical gift voucher | Tusting | £300.0 | out_of_stock
-- bespoke commission | Tusting | £799.5 | out_of_stock
-- bespoke commission | Tusting | £385.0 | out_of_stock
-- bespoke commission | Tusting | £355.0 | out_of_stock
-- bespoke commission | Tusting | £65.0 | out_of_stock
-- bespoke adjustments | Tusting | £80.0 | out_of_stock
-- bespoke commission | Tusting | £637.0 | out_of_stock
-- bespoke repairs | Tusting | £140.0 | out_of_stock
-- bespoke repairs | Tusting | £312.0 | out_of_stock
-- bespoke repairs | Tusting | £50.0 | out_of_stock
-- physical gift voucher | Tusting | £400.0 | out_of_stock
-- savannah pouch | Tusting | £200.0 | out_of_stock
-- physical gift voucher | Tusting | £1000.0 | out_of_stock
-- bespoke commission | Tusting | £585.0 | out_of_stock
-- bespoke commission | Tusting | £195.0 | out_of_stock
-- bespoke commission | Tusting | £415.0 | out_of_stock
-- scoop | Tusting | £520.0 | out_of_stock
-
-## New: Rounton Coffee (28863)
-
-Feed brands: Rounton Coffee (311), Victoria Arduino (36), AeroPress (24), PUQ Coffee (20), Fellow (18), Birchall Tea (17), Conti (16), Mahlkönig (15), Hario (15), Storm Tea (10), La Spaziale (10), Kokoa Collection (10), Blendsmiths (10), Sanremo (8), WMF (6), NextLevel (6), Leon (6), Table Chocolate (3), Anfim (3), Timemore (2), Nuova Simonelli (2), Marco (2), Cafetto (2), Bodum (2), Magrini (1)
-
-Categories: Food, Beverages & Tobacco > Beverages > Coffee (283), Home & Garden > Kitchen & Dining > Kitchen Appliances > Coffee Makers & Espresso Machines > Espresso Machines (65), Food, Beverages & Tobacco > Beverages > Tea & Infusions (35), Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Coffee Maker & Espresso Machine Accessories > Coffee Grinders (32), Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Coffee Maker & Espresso Machine Accessories (27), Home & Garden > Kitchen & Dining > Kitchen Appliances > Coffee Makers & Espresso Machines (22),  (16), Home & Garden > Kitchen & Dining > Kitchen Appliances > Coffee Makers & Espresso Machines > Drip Coffee Makers (14), Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Coffee Maker & Espresso Machine Accessories > Coffee Filters (13), Home & Garden > Kitchen & Dining > Food Storage > Food Storage Containers (13), Food, Beverages & Tobacco > Beverages > Hot Chocolate (12), Arts & Entertainment > Party & Celebration > Gift Giving > Gift Cards & Certificates (5), Home & Garden > Kitchen & Dining > Kitchen Appliances > Coffee Makers & Espresso Machines > French Presses (4), Home & Garden > Kitchen & Dining > Tableware > Drinkware > Mugs (3), Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Coffee Maker & Espresso Machine Accessories > Coffee Maker & Espresso Machine Replacement Parts (3), Food, Beverages & Tobacco > Food Items > Sweets & Chocolate (3), Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts > Art & Crafting Materials > Textiles > Crafting Canvas (3), Home & Garden > Kitchen & Dining > Kitchen Appliances > Milk Frothers & Steamers (1), Home & Garden > Kitchen & Dining > Kitchen Appliance Accessories > Coffee Maker & Espresso Machine Accessories > Coffee Maker Water Filters (1), Home & Garden > Kitchen & Dining > Food & Beverage Carriers > Airpots (1)
-
-Sample products:
-- winter coffee gift set | Rounton Coffee | £23.5 | out_of_stock
-- aeropress clear colours gift set | AeroPress | £52.5 | in_stock
-- conti cc100 | Conti | £0.0 | out_of_stock
-- award-winning coffee sample pack | Rounton Coffee | £23.0 | out_of_stock
-- rounton coffee gift card | Rounton Coffee | £100.0 | out_of_stock
-- aeropress clear colours | AeroPress | £39.5 | in_stock
-- victoria arduino | Victoria Arduino | £2856.0 | out_of_stock
-- the rich roast | Rounton Coffee | £11.5 | out_of_stock
-- puqpress | PUQ Coffee | £946.75 | out_of_stock
-- etago | Rounton Coffee | £14.5 | out_of_stock
-- storm tea hibiscus, apple & rosehip teabags | Storm Tea | £12.0 | in_stock
-- birchall redbush | Birchall Tea | £3.85 | in_stock
-- daybreak blend | Rounton Coffee | £12.0 | out_of_stock
-- nandi | Rounton Coffee | £13.5 | out_of_stock
-- marco bru f60m | Marco | £325.0 | in_stock
-- kenyan coffee duo | Rounton Coffee | £25.2 | out_of_stock
-- silvestre velásquez | Rounton Coffee | £13.0 | out_of_stock
-- kokoa collection | Kokoa Collection | £33.5 | in_stock
-- gift set filters | Hario | £0.0 | in_stock
-- daybreak blend | Rounton Coffee | £35.0 | in_stock
-- victoria arduino | Victoria Arduino | £16500.0 | out_of_stock
-- blendsmiths pink chai | Blendsmiths | £46.0 | in_stock
-- nuova simonelli | Nuova Simonelli | £897.5 | in_stock
-- aeropress clear colours | AeroPress | £39.5 | in_stock
-- fellow ode brew grinder gen 2 | Fellow | £295.0 | in_stock
-
-## New: Twinings Teashop (3578)
-
-Feed brands: Twinings (569), Options (18), Twinings UK (5), Ovaltine (4), KeepCup (2)
-
-Categories: Food, Beverages & Tobacco > Beverages > Tea & Infusions (450), Food, Beverages & Tobacco > Food Items > Food Gift Baskets (48), Home & Garden > Kitchen & Dining > Tableware > Drinkware > Coffee- & Teacups (24), Food, Beverages & Tobacco > Beverages > Hot Chocolate (21),  (16), Arts & Entertainment > Party & Celebration > Gift Giving > Gift Wrapping > Gift Boxes and Tins (14), Arts & Entertainment > Party & Celebration > Gift Giving > Gift Wrapping > Gift Bags (9), Home & Garden > Kitchen & Dining > Tableware > Coffee & Tea Sets (5), Home & Garden > Kitchen & Dining > Kitchen Appliances > Tea Makers (4), Home & Garden > Kitchen & Dining > Tableware > Drinkware > Mugs (2), Home & Garden > Kitchen & Dining > Tableware > Coffee & Tea Pots (2), Home & Garden > Kitchen & Dining > Kitchen Tools & Utensils > Tea Strainers (1), Home & Garden > Decor > Seasonal & Holiday Decorations > Advent Calendars (1), Food, Beverages & Tobacco > Food Items > Bakery > Fudge (1)
-
-Sample products:
-- twinings black wooden tea box empty tea box 8 compartments tea gift box holds up to 96 tea bags | Twinings | £39.0 | in_stock
-- twinings matcha bowl matcha tools bowl for matcha black teaware tea accessory | Twinings | £10.2 | in_stock
-- twinings soulful blends quiet mind single envelope sugar free tea caffeine-free tea | Twinings | £3.79 | in_stock
-- twinings pure camomile 80 tea bags sugar free tea caffeine-free tea fruit & herbal infusion | Twinings | £5.75 | in_stock
-- twinings turmeric single envelope herbal infusion orange & star anise individually wrapped tea envelope | Twinings | £17.5 | in_stock
-- twinings sparkling tea revive cans lightly sparkling low calorie tea drink multipack 12 pack | Twinings | £16.0 | in_stock
-- twinings infusion trio collection herbal & fruit tea infusions caffeine-free loose leaf blends natural flavour gift set | Twinings | £37.5 | out_of_stock
-- twinings tea explorer collection loose leaf tea selection assorted black green & herbal teas variety gift set flavour discovery | Twinings | £60.0 | in_stock
-- twinings superblends digest herbal tea bags 20 envelopes digestive tea with peppermint & fennel gut comfort support | Twinings | £15.16 | in_stock
-- twinings classic chai spice flavours of ginger / cinnamon with warming cardamom & cloves. | Twinings | £8.0 | in_stock
-- twinings soulful blends quiet mind herbal tea multipack calming botanical blend | Twinings | £15.16 | in_stock
-- twinings fruit & herbal tea spiced ginger tea caffeine-free tea sugar free tea bags | Twinings | £11.16 | in_stock
-- twinings blood orange & cranberry 20 tea bags sugar free tea caffeine-free tea | Twinings | £2.99 | in_stock
-- twinings assam black tea 20 individually enveloped tea bags rich & malty indian black tea sugar free 20 envelopes | Twinings | £0.25 | in_stock
-- twinings winter spice black tea international blend 20 envelopes warming seasonal spiced blend | Twinings | £3.75 | in_stock
-- twinings everyday tea single envelope individually wrapped tea envelope single serve tea format | Twinings | £0.25 | in_stock
-- twinings rosy fig flavour white tea 50g loose leaf delicate fruity floral white tea blend 150g | Twinings | £20.0 | in_stock
-- twinings swiss hot chocolate swiss chocolate 350g tub instant hot chocolate | Twinings | £5.4 | in_stock
-- twinings green tea apple & pear green tea all natural flavours sugar free tea | Twinings | £9.96 | in_stock
-- twinings superblends balance herbal tea bags 20 envelopes apple cinnamon infusion daily wellness & balance support | Twinings | £15.16 | in_stock
-- twinings cold infuse raspberry & hibiscus vitality case of 6 jars cold water infused tea bags cold brew tea infusers for water bottles | Twinings | £15.0 | in_stock
-- twinings london strand breakfast loose leaf black tea 125g balanced breakfast blend | Twinings | £17.5 | in_stock
-- cooksmart hen house lane infuser mug with lid | Twinings | £13.99 | out_of_stock
-- twinings 216 strand cup & saucer set perfect for afternoon tea teaware tea accessory | Twinings | £38.0 | in_stock
-- twinings peach & vanilla 20 tea bags sugar free tea caffeine-free tea twinings tea selection | Twinings | £2.79 | in_stock
 
 ## Ethical Superstore (3651): 220 brands not yet rated, 494 offers
 
