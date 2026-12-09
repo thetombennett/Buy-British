@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "41 4 * * *"   # every day at 04:41 UTC
   workflow_dispatch:       # "Run workflow" button for an on-demand refresh
+  repository_dispatch:     # started remotely: POST /repos/thetombennett/Buy-British/dispatches {"event_type": "refresh"}
+    types: [refresh]
 
 permissions:
   contents: write
@@ -38,6 +40,9 @@ jobs:
 
       - name: Build database
         run: python import.py 'feeds/*.csv' buybritish.db --no-direct
+
+      - name: Write status report (pipeline/status.md)
+        run: python report.py buybritish.db status.md
 
       - name: Rebuild website
         run: |
