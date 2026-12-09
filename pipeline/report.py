@@ -63,6 +63,21 @@ def main(db_path, out_path):
         "|---|---|---:|---:|---:|---|",
         *lines,
     ]
+    for awin_id in [a for a, s in shops.items() if f"{s['name']} ({a})" in new]:
+        s = shops[awin_id]
+        fb = db.execute("""SELECT coalesce(p.brand, '(no brand)'), count(*) FROM offer o JOIN product p ON p.id = o.product_id
+                           JOIN merchant m ON m.id = o.merchant_id WHERE m.awin_advertiser_id = ? GROUP BY 1 ORDER BY 2 DESC LIMIT 25""",
+                        (awin_id,)).fetchall()
+        cats = db.execute("""SELECT coalesce(p.category_path, p.category_top, '(none)'), count(*) FROM offer o JOIN product p ON p.id = o.product_id
+                             JOIN merchant m ON m.id = o.merchant_id WHERE m.awin_advertiser_id = ? GROUP BY 1 ORDER BY 2 DESC LIMIT 25""",
+                          (awin_id,)).fetchall()
+        sample = db.execute("""SELECT p.normalized_title, p.brand, o.item_price_gbp, o.availability FROM offer o JOIN product p ON p.id = o.product_id
+                               JOIN merchant m ON m.id = o.merchant_id WHERE m.awin_advertiser_id = ? ORDER BY random() LIMIT 25""",
+                            (awin_id,)).fetchall()
+        out += ["", f"## New: {s['name']} ({awin_id})", "",
+                "Feed brands: " + ", ".join(f"{b} ({n})" for b, n in fb), "",
+                "Categories: " + ", ".join(f"{c} ({n})" for c, n in cats), "",
+                "Sample products:", *[f"- {t} | {b} | £{p} | {a}" for t, b, p, a in sample]]
     for name, awin_id, unrated in retail:
         top = sorted(unrated.items(), key=lambda kv: -kv[1])
         out += ["", f"## {name} ({awin_id}): {len(top)} brands not yet rated, {sum(unrated.values()):,} offers", "",
