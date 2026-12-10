@@ -37,7 +37,8 @@ from brands import BRANDS, brand_for
 
 TIER_NAME = {"gold": "Gold", "silver": "Silver", "bronze": "Bronze"}
 # Who a product is for. import.py records women | men | unisex, or nothing.
-GENDER_NAME = OrderedDict([("women", "Women's"), ("men", "Men's"), ("unisex", "Unisex"), ("", "Unspecified")])
+GENDER_NAME = OrderedDict([("women", "Women's"), ("men", "Men's"), ("kids", "Kids & baby"), ("unisex", "Unisex"),
+                           ("", "Unspecified")])
 TIER_COLOURS = {  # metal, dark ring -- from the app's theme.ts
     "gold": ("#F5B820", "#A8770A"),
     "silver": ("#D3DAE3", "#7F8B9B"),
@@ -202,7 +203,8 @@ PAGES["kids"] = {
         ("Toys & games", r"\|.*(\btoys?\b|\bgames?\b|puzzle|jigsaw|\bblocks\b|\btrains?\b|\bdolls?\b|teddy|soft toy"
                          r"|\bplay ?(set|mat|dough|house)|craft kit|stacking|rattle|comforter)"),
         ("Baby & kids' care", r"\|.*(nappy|nappies|wipes|\bwash\b|lotion|balm|salve|shampoo|conditioner|toothpaste"
-                              r"|toothbrush|cream|\boil\b|sun ?screen|spf|bubble bath|\bpads?\b)"),
+                              r"|toothbrush|cream|\boil\b|sun ?screen|spf|bubble bath|\bpads?\b|\bbath\b|fizzers?|moisturiser"
+                              r"|detangler|hand foam|bath dust)"),
     ],
 }
 PAGES["tech"] = {
@@ -218,6 +220,69 @@ PAGES["tech"] = {
         ("More tech", r"."),
     ],
 }
+# Sub-categories and types for the bigger pages live in taxonomy.py (approved 9 Dec 2026).
+import taxonomy as tx  # noqa: E402
+
+PAGES["food"].update(sections=tx.FOOD, match_order=tx.FOOD_MATCH, tags=tx.FOOD_TAGS, tags_title="Dietary",
+                     cover="Meat, fish & dairy")
+PAGES["clothing"].update(sections=tx.CLOTHING, match_order=tx.CLOTHING_MATCH, kids=tx.CLOTHING_KIDS,
+                         cover="Coats & jackets")
+PAGES["health-beauty"].update(sections=tx.HEALTH, match_order=tx.HEALTH_MATCH, cover="Gift sets")
+PAGES["home"].update(sections=tx.HOME, match_order=tx.HOME_MATCH, cover="Cleaning")
+PAGES["outdoors"].update(sections=tx.OUTDOORS, match_order=tx.OUTDOORS_MATCH, cover="Paddleboards & watersports")
+PAGES["cycling"].update(sections=tx.CYCLING, match_order=tx.CYCLING_MATCH, display=tx.CYCLING_DISPLAY,
+                        tags=tx.CYCLING_TAGS, tags_title="Bike features", cover="Road bikes")
+
+
+def sections_of(cfg):
+    """Every section as (label, path regex, [(type, regex)], label for products the path placed)."""
+    out = []
+    for s in cfg["sections"]:
+        out.append(s if len(s) == 4 else (s[0], s[1], [], ""))
+    return out
+
+
+def display_sections(cfg):
+    secs = {s[0]: s for s in sections_of(cfg)}
+    order = cfg.get("display") or [s[0] for s in cfg["sections"]]
+    return [secs[k] for k in order]
+
+
+def classify(page, path, title, maker):
+    """(section, type) for a product on a page, or (None, None) if it has no place there."""
+    cfg = PAGES[page]
+    secs = {s[0]: s for s in sections_of(cfg)}
+    order = [secs[k] for k in (cfg.get("match_order") or [s[0] for s in cfg["sections"]])]
+    short = f"{title} | brand:{maker}".lower()
+    full = f"{path} | {short}".lower()
+    for label, _, types, _ in order:
+        for t, rx in types:
+            if re.search(rx, short):
+                return label, t
+    for label, rx, _, other in order:
+        if rx and re.search(rx, full):
+            return label, other
+    return None, None
+
+
+def tags_for(page, section, path, title, maker):
+    short = f"{title} | brand:{maker}".lower()
+    full = f"{path} | {short}".lower()
+    out = []
+    for tag in PAGES[page].get("tags", []):
+        label, rx, on = tag[:3]
+        only = tag[3] if len(tag) > 3 else None
+        if (only is None or section in only) and re.search(rx, full if on == "full" else short):
+            out.append(slug(label))
+    return out
+
+
+def pages_for(mid, feed_brand, path):
+    top = path.split(">")[0].strip()
+    return (PAGE_FOR_MERCHANT.get(f"{mid}:{feed_brand}") or CATEGORY_PAGES.get(mid, {}).get(top)
+            or PAGE_FOR_MERCHANT.get(mid, []))
+
+
 # Which pages each merchant's products can appear on. Awin merchants are keyed
 # by advertiser ID, brand-direct shops by their brands.py key ("direct:...").
 PAGE_FOR_MERCHANT = {"101517": ["health-beauty"], "26373": ["bags", "clothing"], "105045": ["bags"],
@@ -229,7 +294,11 @@ PAGE_FOR_MERCHANT = {"101517": ["health-beauty"], "26373": ["bags", "clothing"],
                      "123482": ["bags"], "28863": ["food"], "3578": ["food"],
                      "direct:mous": ["tech"],
                      # Multi-brand retailers can place each maker separately, keyed "<id>:<feed brand>".
-                     "3651:Kite Clothing": ["clothing"]}
+                     "3651:Kite Clothing": ["clothing"],
+                     # Moved with the sub-categories (9 Dec 2026): cast-iron pans to Home, firehose
+                     # wallets and bags to Bags (their homeware stays in Home), wake-up lights to Home.
+                     "75682:Netherton Foundry": ["home"], "3651:Elvis & Kresse": ["bags", "home"],
+                     "3651:Lumie": ["home"]}
 
 # A multi-brand retailer's products can go by the retailer's own top-level category
 # (the part of category_path before " > "), when no "<id>:<brand>" entry says otherwise.
@@ -241,7 +310,7 @@ CATEGORY_PAGES = {"3651": {"Beauty, Health & Wellbeing": ["health-beauty"], "Gro
 # Home page rails: (page, section, how many). Picks are spread evenly through
 # each section, so they change as stock changes but not on every run.
 POPULAR = [("clothing", "Coats & jackets", 3), ("bags", "Handbags", 2), ("health-beauty", "Gift sets", 2),
-           ("clothing", "Gloves", 1), ("bags", "Wallets & purses", 1), ("health-beauty", "Hand wash", 1),
+           ("clothing", "Accessories", 1), ("bags", "Wallets & purses", 1), ("health-beauty", "Hands", 1),
            ("clothing", "Shoes & slippers", 1), ("bags", "Holdalls & travel bags", 1)]
 GOLD_PICKS = 10
 
@@ -301,7 +370,7 @@ def load(db_path):
 
 def group(rows):
     """One card per (merchant, brand, title): sizes and colours collapse together."""
-    pages = {k: OrderedDict((s[0], []) for s in cfg["sections"]) for k, cfg in PAGES.items()}
+    pages = {k: OrderedDict((s[0], []) for s in display_sections(cfg)) for k, cfg in PAGES.items()}
     seen = {}
     for r in rows:
         b = brand_for(r["mid"], r["brand"], r["title"])
@@ -313,24 +382,24 @@ def group(rows):
                 seen[key]["varies"] = True
             seen[key]["_genders"].append(r["gender"] or "")
             continue
-        text = f'{r["path"]} | {r["title"]} | brand:{b["name"]}'.lower()
-        placed = False
-        top = r["path"].split(">")[0].strip()
-        for page in (PAGE_FOR_MERCHANT.get(f'{r["mid"]}:{r["brand"]}') or CATEGORY_PAGES.get(r["mid"], {}).get(top)
-                     or PAGE_FOR_MERCHANT.get(r["mid"], [])):
-            for heading, pattern in PAGES[page]["sections"]:
-                if re.search(pattern, text):
-                    card = dict(r, b=b, varies=False, page=page, section=heading)
-                    card["_genders"] = [card["gender"] or ""]
-                    seen[key] = card
-                    pages[page][heading].append(card)
-                    placed = True
-                    break
-            if placed:
+        for page in pages_for(r["mid"], r["brand"], r["path"]):
+            heading, kind = classify(page, r["path"], r["title"], b["name"])
+            if heading:
+                card = dict(r, b=b, varies=False, page=page, section=heading, type=kind,
+                            tags=tags_for(page, heading, r["path"], r["title"], b["name"]))
+                kids = PAGES[page].get("kids")
+                card["_kids"] = bool(kids and re.search(kids, f'{r["path"]} | {r["title"]} | brand:{b["name"]}'.lower()))
+                card["_genders"] = [card["gender"] or ""]
+                seen[key] = card
+                pages[page][heading].append(card)
                 break
-    for page in pages.values():
+    for key, page in pages.items():
+        rank = {}
+        for label, _, types, other in sections_of(PAGES[key]):
+            rank.update({t: i for i, (t, _) in enumerate(types)})
+            rank.setdefault(other, len(types))
         for cards in page.values():
-            cards.sort(key=lambda c: c["title"])
+            cards.sort(key=lambda c: (rank.get(c["type"], 99), c["title"]))
     # Who each card is for, across its sizes and colours: men's and women's
     # versions under one name make it unisex; otherwise it takes the gender only
     # if at least half its variants state it (one "Mens Edit" pack doesn't make
@@ -346,6 +415,8 @@ def group(rows):
                     c["gender"] = kinds.pop()
                 else:
                     c["gender"] = ""
+                if c.get("_kids"):
+                    c["gender"] = "kids"
     used = set()
     for page in pages.values():
         for cards in page.values():
@@ -472,7 +543,9 @@ def card_html(c, root=""):
     tier = b["tier"]
     name = title_case(c["title"])
     amount = ("From " if c["varies"] else "") + price(c["price"])
-    return f'''<li class="card" data-g="{c["gender"]}">
+    kind = f' data-t="{slug(c["section"])}--{slug(c["type"])}"' if c.get("type") else ""
+    tags = f' data-tags="{" ".join(c["tags"])}"' if c.get("tags") else ""
+    return f'''<li class="card" data-g="{c["gender"]}"{kind}{tags}>
   <a href="{root}p/{c["slug"]}.html">
     <div class="thumb"><img src="{esc(image(c["image_url"]))}" alt="{esc(name)}" loading="lazy" width="480" height="600">
       <span class="chips">{chips(b)}</span></div>
@@ -582,22 +655,52 @@ def category_page(key, cfg, sections, checked):
             if c["b"] not in brands:
                 brands.append(c["b"])
     present = {c["gender"] for cards in sections.values() for c in cards}
-    # Section chips filter the page to one section (tap again to show everything).
-    # The same choice is offered as a dropdown in the filter sheet.
+    # Sub-category chips filter the page to one sub-category (tap again to show everything);
+    # choosing one shows a second row of chips for its types. Both are also dropdowns in the
+    # filter sheet. Cards carry data-t="<section>--<type>" and data-tags for the tag filters.
     jump = " ".join(f'<button type="button" class="jump-chip" data-section="{slug(h)}" data-label="{esc(h)}" '
                     f'aria-pressed="false">{esc(h)} <span>{len(c)}</span></button>' for h, c in sections.items())
+    type_rows, type_options = [], []
+    for h, cards in sections.items():
+        kinds = OrderedDict()
+        for c in cards:
+            if c.get("type"):
+                kinds[c["type"]] = kinds.get(c["type"], 0) + 1
+        if len(kinds) < 2:
+            continue
+        chips_ = " ".join(f'<button type="button" class="jump-chip type-chip" data-type="{slug(h)}--{slug(t)}" '
+                          f'data-label="{esc(t)}" aria-pressed="false">{esc(t)} <span>{n}</span></button>'
+                          for t, n in kinds.items())
+        type_rows.append(f'<nav class="jump type-row" data-parent="{slug(h)}" aria-label="Types of {esc(h.lower())}" hidden>'
+                         f'{chips_}</nav>')
+        type_options += [f'<option value="{slug(h)}--{slug(t)}" data-parent="{slug(h)}">{esc(t)}</option>' for t in kinds]
     section_options = "".join(f'<option value="{slug(h)}">{esc(h)}</option>' for h in sections)
-    groups = (f'<h3><label for="section-select">Section</label></h3>'
+    groups = (f'<h3><label for="section-select">Category</label></h3>'
               f'<div class="select-wrap"><select id="section-select" class="section-select">'
-              f'<option value="">All sections</option>{section_options}</select></div>')
+              f'<option value="">All categories</option>{section_options}</select></div>')
+    if type_options:
+        groups += (f'<h3><label for="type-select">Type</label></h3>'
+                   f'<div class="select-wrap"><select id="type-select" class="section-select" disabled>'
+                   f'<option value="">All types</option>{"".join(type_options)}</select></div>')
     if len(present) > 1:
         groups += gender_filters(present)
+    tag_counts = OrderedDict()
+    for tag in cfg.get("tags", []):
+        n = sum(slug(tag[0]) in c.get("tags", []) for cards in sections.values() for c in cards)
+        if n:
+            tag_counts[tag[0]] = n
+    if tag_counts:
+        tchips = "".join(f'<button type="button" class="filter" data-tag="{slug(t)}" data-label="{esc(t)}" '
+                         f'aria-pressed="false">{esc(t)} <span class="n">{n}</span></button>' for t, n in tag_counts.items())
+        groups += (f'<h3 id="f-tags">{esc(cfg.get("tags_title", "More filters"))}</h3>'
+                   f'<div class="filters" role="group" aria-labelledby="f-tags">{tchips}</div>')
     body = [f'''  <p class="crumb"><a href="shop.html">Shop</a> / {esc(cfg["title"])}</p>
   <h1>{esc(cfg["title"])}</h1>
   <p class="lede">{esc(cfg["intro"])} {total} products in stock, each with a medal rating showing how British it is.</p>
   {"".join(brand_panel(b) for b in brands) if len(brands) <= 4 else producers_note(brands)}
   <p class="note">Prices checked {checked:%-d %B %Y}, delivery not included. <a href="for-brands.html#medals">How medal ratings work</a></p>
-  <nav class="jump" aria-label="Show one section">{jump}</nav>
+  <nav class="jump" aria-label="Show one category">{jump}</nav>
+  {"".join(type_rows)}
   <div class="tools">{FILTER_BUTTON}</div>
   {ACTIVE_ROW}
   {filter_sheet(groups)}''']
@@ -732,8 +835,8 @@ def product_page(c, related, checked):
     if related:
         more = f'''
   <section>
-    <div class="rail-head"><div><p class="kicker">{esc(cfg["title"])}</p><h2>More {esc(c["section"].lower())}</h2></div>
-      <a class="text-link" href="{root}{cfg["file"]}#{slug(c["section"])}">See all ›</a></div>
+    <div class="rail-head"><div><p class="kicker">{esc(cfg["title"])}</p><h2>More {esc((c.get("type") or c["section"]).lower().removeprefix("more "))}</h2></div>
+      <a class="text-link" href="{root}{cfg["file"]}#{slug(c["section"]) + ("--" + slug(c["type"]) if c.get("type") else "")}">See all ›</a></div>
     <ul class="grid">
 {chr(10).join(card_html(r, root) for r in related)}
     </ul>
@@ -1053,6 +1156,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .jump-chip[aria-pressed="true"] span{color:rgba(255,255,255,.75)}
 .jump-chip[aria-pressed="true"]::after{content:"✕";font-size:.7rem;margin-left:2px;opacity:.8}
 .jump-chip[hidden]{display:none}
+.type-row{margin:10px 0 0;padding:10px;background:var(--tile);border-radius:16px}
+.type-row[hidden]{display:none}
+.type-chip{min-height:34px;font-size:.8rem;font-weight:600;padding:4px 12px}
+.select-wrap select:disabled{opacity:.5;cursor:not-allowed}
 .select-wrap{position:relative}
 .select-wrap::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);pointer-events:none}
 .select-wrap select{width:100%;min-height:44px;-webkit-appearance:none;appearance:none;font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--ink);background:var(--white);border:1.5px solid var(--border);border-radius:999px;padding:8px 44px 8px 16px;cursor:pointer}
@@ -1284,61 +1391,120 @@ JS = r"""(function () {
     };
   }
 
-  // Category pages: filter the cards already on the page by section (the chips
-  // under the intro, or the dropdown in the filter sheet) and by who they are for.
+  // Category pages: filter the cards already on the page by category (the chips under
+  // the intro, or the dropdown in the filter sheet), by type within a category (a second
+  // row of chips, or the Type dropdown), by who they are for and by tags (dietary,
+  // bike features). A link can open a category or type: page.html#category or #category--type.
   var list = document.getElementById('results');
-  var sectionChips = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.jump-chip'));
+  var sectionChips = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.jump-chip[data-section]'));
+  var typeChips = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.type-chip'));
+  var typeRows = Array.prototype.slice.call(document.querySelectorAll('.type-row'));
   var sectionSelect = document.getElementById('section-select');
+  var typeSelect = document.getElementById('type-select');
   var pageFilters = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.filter[data-gender]'));
-  if (!list && sheetUI && (sectionChips.length || pageFilters.length)) {
+  var tagFilters = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.filter[data-tag]'));
+  if (!list && sheetUI && (sectionChips.length || pageFilters.length || tagFilters.length)) {
     var grids = Array.prototype.slice.call(document.querySelectorAll('main ul.grid'));
-    var chosen = [], section = '';
+    var chosen = [], tags = [], section = '', kind = '';
+    var passes = function (li) {
+      if (chosen.length && chosen.indexOf(li.dataset.g || 'unspecified') === -1) return false;
+      var have = ' ' + (li.dataset.tags || '') + ' ';
+      return tags.every(function (t) { return have.indexOf(' ' + t + ' ') !== -1; });
+    };
     var apply = function () {
-      var total = 0;
+      var total = 0, typeCounts = {};
       grids.forEach(function (grid) {
         var visible = 0;
         Array.prototype.forEach.call(grid.children, function (li) {
-          var show = !chosen.length || chosen.indexOf(li.dataset.g || 'unspecified') !== -1;
+          var ok = passes(li);
+          if (ok && li.dataset.t) typeCounts[li.dataset.t] = (typeCounts[li.dataset.t] || 0) + 1;
+          var show = ok && (!kind || li.dataset.t === kind);
           li.hidden = !show;
           if (show) visible++;
         });
         var heading = grid.previousElementSibling;
         var chip = heading.id && document.querySelector('.jump-chip[data-section="' + heading.id + '"]');
         if (chip) {
-          chip.querySelector('span').textContent = visible;
-          chip.hidden = !visible && section !== heading.id;
+          var all = 0;
+          Array.prototype.forEach.call(grid.children, function (li) { if (passes(li)) all++; });
+          chip.querySelector('span').textContent = all;
+          chip.hidden = !all && section !== heading.id;
           chip.setAttribute('aria-pressed', section === heading.id);
         }
         var inSection = !section || section === heading.id;
         grid.hidden = heading.hidden = !visible || !inSection;
         if (inSection) total += visible;
       });
+      typeRows.forEach(function (row) { row.hidden = row.dataset.parent !== section; });
+      typeChips.forEach(function (chip) {
+        var n = typeCounts[chip.dataset.type] || 0;
+        chip.querySelector('span').textContent = n;
+        chip.hidden = !n && kind !== chip.dataset.type;
+        chip.setAttribute('aria-pressed', kind === chip.dataset.type);
+      });
+      // On phones the chip rows scroll sideways: bring the chosen chips into view.
+      ['.jump-chip[data-section][aria-pressed="true"]', '.type-chip[aria-pressed="true"]'].forEach(function (sel) {
+        var on = document.querySelector(sel);
+        if (!on || on.offsetParent === null) return;
+        var row = on.parentNode, r = on.getBoundingClientRect(), rr = row.getBoundingClientRect();
+        if (row.scrollWidth > row.clientWidth) row.scrollLeft += (r.left - rr.left) - (rr.width - r.width) / 2;
+      });
       if (sectionSelect) { sectionSelect.value = section; sectionSelect.classList.toggle('on', !!section); }
+      if (typeSelect) {
+        Array.prototype.forEach.call(typeSelect.options, function (o) {
+          if (o.value) o.hidden = o.disabled = o.dataset.parent !== section;
+        });
+        typeSelect.disabled = !section || !typeSelect.querySelector('option[data-parent="' + section + '"]');
+        typeSelect.value = kind;
+        typeSelect.classList.toggle('on', !!kind);
+      }
       var active = [];
       if (section) {
         var on = document.querySelector('.jump-chip[data-section="' + section + '"]');
         active.push({ label: on ? on.dataset.label : section, remove: function () { setSection(''); } });
+      }
+      if (kind) {
+        var tOn = document.querySelector('.type-chip[data-type="' + kind + '"]');
+        active.push({ label: tOn ? tOn.dataset.label : kind, remove: function () { setType(''); } });
       }
       pageFilters.forEach(function (f) {
         var isOn = chosen.indexOf(f.dataset.gender) !== -1;
         f.setAttribute('aria-pressed', isOn);
         if (isOn) active.push({ label: f.dataset.label, remove: function () { f.click(); } });
       });
-      sheetUI.update(active, total, function () { chosen = []; section = ''; apply(); });
+      tagFilters.forEach(function (f) {
+        var isOn = tags.indexOf(f.dataset.tag) !== -1;
+        f.setAttribute('aria-pressed', isOn);
+        if (isOn) active.push({ label: f.dataset.label, remove: function () { f.click(); } });
+      });
+      sheetUI.update(active, total, function () { chosen = []; tags = []; section = ''; kind = ''; apply(); });
+    };
+    var scrollToChips = function () {
+      var tools = document.querySelector('.jump');
+      if (tools && tools.getBoundingClientRect().top < 0) tools.scrollIntoView({ block: 'start' });
     };
     var setSection = function (value) {
       section = value;
+      kind = '';
       apply();
-      // Bring the products into view when a section is picked lower down the page.
-      var tools = document.querySelector('.jump');
-      if (value && tools && tools.getBoundingClientRect().top < 0) tools.scrollIntoView({ block: 'start' });
+      if (value) scrollToChips();
+    };
+    var setType = function (value) {
+      kind = value;
+      if (value) section = value.split('--')[0];
+      apply();
+      if (value) scrollToChips();
     };
     sectionChips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         setSection(section === chip.dataset.section ? '' : chip.dataset.section);
       });
     });
+    typeChips.forEach(function (chip) {
+      chip.addEventListener('click', function () { setType(kind === chip.dataset.type ? '' : chip.dataset.type); });
+    });
     if (sectionSelect) sectionSelect.addEventListener('change', function () { setSection(sectionSelect.value); });
+    if (typeSelect) typeSelect.addEventListener('change', function () { setType(typeSelect.value); });
     pageFilters.forEach(function (f) {
       f.querySelector('.n').textContent = document.querySelectorAll(
         'main ul.grid > li[data-g="' + (f.dataset.gender === 'unspecified' ? '' : f.dataset.gender) + '"]').length;
@@ -1348,9 +1514,17 @@ JS = r"""(function () {
         apply();
       });
     });
-    // A link to a section (e.g. "See all" on a product page) opens with that section chosen.
-    var start = location.hash.slice(1);
-    if (start && document.querySelector('.jump-chip[data-section="' + start + '"]')) section = start;
+    tagFilters.forEach(function (f) {
+      f.addEventListener('click', function () {
+        var i = tags.indexOf(f.dataset.tag);
+        if (i === -1) tags.push(f.dataset.tag); else tags.splice(i, 1);
+        apply();
+      });
+    });
+    // A link to a category or type (e.g. "See all" on a product page) opens with it chosen.
+    var start = decodeURIComponent(location.hash.slice(1));
+    if (start && document.querySelector('.type-chip[data-type="' + start + '"]')) { kind = start; section = start.split('--')[0]; }
+    else if (start && document.querySelector('.jump-chip[data-section="' + start.split('--')[0] + '"]')) section = start.split('--')[0];
     apply();
   }
 
@@ -1513,7 +1687,8 @@ def main():
     for sections in pages.values():
         for cards in sections.values():
             for i, c in enumerate(cards):
-                related = [r for r in (cards[i + 1:] + cards[:i])[:4]]
+                ring = cards[i + 1:] + cards[:i]
+                related = ([r for r in ring if r.get("type") == c.get("type")] + [r for r in ring if r.get("type") != c.get("type")])[:4]
                 files[f'p/{c["slug"]}.html'] = product_page(c, related, checked)
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8")

@@ -15,3 +15,5 @@ Secrets (Settings > Secrets and variables > Actions):
 Medal ratings live in `brands.py`. Change them there and the next run updates both the site and the app.
 
 To start a run without the GitHub website: `gh api repos/thetombennett/Buy-British/dispatches -f event_type=refresh`.
+
+Sub-categories and types for the shop pages (Food, Clothing, Health & beauty, Home & garden, Outdoors, Cycling) are in `taxonomy.py`: each type is a list of keywords matched against the product name, tried in order. The same placement goes to the app database (`product.page`, `subcategory`, `type`, `tags`, `kids`, and the `shelf` table).

@@ -11,6 +11,7 @@ Tables (all read-only to the public app key):
   product   one row per listed product: maker, medal, cheapest offer, stock, search text
   offer     every shop's offer for each listed product
   category  each category with product and in-stock counts
+  shelf     the website's shop pages, sub-categories and types, with product counts
   meta      prices_checked and row counts from the last load
 
 Everything is replaced in one transaction, so the app never sees a half-loaded catalogue.
@@ -26,6 +27,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from brands import BRANDS, brand_for, medal_json
+import build_site as site  # the website's shop pages, sub-categories and types
 
 TIER_RANK = {"gold": 1, "silver": 2, "bronze": 3}
 
@@ -81,6 +83,23 @@ CREATE TABLE IF NOT EXISTS category (
     products        INTEGER NOT NULL,
     in_stock        INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS shelf (
+    page            TEXT NOT NULL,           -- shop page key, e.g. food
+    page_title      TEXT NOT NULL,           -- e.g. Food & drink
+    subcategory     TEXT NOT NULL,           -- e.g. Drinks
+    type            TEXT NOT NULL,           -- e.g. Tea ('' when the sub-category has no types)
+    position        INTEGER NOT NULL,        -- display order, as on the website
+    products        INTEGER NOT NULL,
+    in_stock        INTEGER NOT NULL,
+    PRIMARY KEY (page, subcategory, type)
+);
+-- Columns added after the first load (9 Dec 2026): where the product sits on the shop pages.
+ALTER TABLE product ADD COLUMN IF NOT EXISTS page TEXT;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS subcategory TEXT;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS type TEXT;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE product ADD COLUMN IF NOT EXISTS kids BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE INDEX IF NOT EXISTS product_shelf_idx ON product (page, subcategory, type);
 CREATE TABLE IF NOT EXISTS meta (
     key     TEXT PRIMARY KEY,
     value   TEXT NOT NULL
@@ -97,7 +116,7 @@ READ_ONLY = """
 DO $$
 DECLARE t TEXT;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['maker', 'product', 'offer', 'category', 'meta'] LOOP
+  FOREACH t IN ARRAY ARRAY['maker', 'product', 'offer', 'category', 'shelf', 'meta'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS "Public read" ON %I', t);
     EXECUTE format('CREATE POLICY "Public read" ON %I FOR SELECT TO anon, authenticated USING (true)', t);
@@ -147,11 +166,21 @@ def collect(db_path):
         if p is None:  # rows are cheapest-first, so the first listed offer sets the "from" price
             fb = r["brand"] or ""
             rng = fb if fb and fb.lower() not in b["name"].lower() and b["name"].lower() not in fb.lower() else None
+            path, title = r["category_path"] or "", r["normalized_title"]
+            page = section = kind = None
+            for pg in site.pages_for(r["awin_advertiser_id"], r["brand"], path):
+                section, kind = site.classify(pg, path, title, b["name"])
+                if section:
+                    page = pg
+                    break
+            tags = site.tags_for(page, section, path, title, b["name"]) if page else []
+            kids_rx = site.PAGES[page].get("kids") if page else None
+            kids = bool(kids_rx and re.search(kids_rx, f"{path} | {title} | brand:{b['name']}".lower()))
             products[r["pid"]] = {
                 "row": [r["pid"], r["normalized_title"], r["description"], r["category_top"], r["category_path"],
                         r["gender"], r["image_url"], key, b["name"], rng, medal["tier"], TIER_RANK[medal["tier"]],
                         Jsonb(medal), direct, r["item_price_gbp"], r["total_price_gbp"], in_stock,
-                        r["legal_name"], r["affiliate_url"]],
+                        r["legal_name"], r["affiliate_url"], page, section, kind or "", tags, kids],
                 "in_stock": in_stock,
             }
         elif in_stock:
@@ -168,14 +197,14 @@ def load(db_path, url):
             cur.execute(READ_ONLY)
         conn.commit()
         with conn.transaction(), conn.cursor() as cur:
-            cur.execute("TRUNCATE offer, product, maker, category, meta")
+            cur.execute("TRUNCATE offer, product, maker, category, shelf, meta")
             with cur.copy("COPY maker (id, name, tier, tier_rank, medal, facts, direct, product_count) FROM STDIN") as cp:
                 for m in makers.values():
                     cp.write_row((m["id"], m["name"], m["tier"], m["tier_rank"], Jsonb(m["medal"]),
                                   Jsonb(m["facts"]), m["direct"], len(m["products"])))
             with cur.copy("COPY product (id, title, description, category, category_path, gender, image_url, maker_id, "
                           "brand, range, tier, tier_rank, medal, direct, from_price_gbp, total_price_gbp, in_stock, "
-                          "merchant_name, affiliate_url) FROM STDIN") as cp:
+                          "merchant_name, affiliate_url, page, subcategory, type, tags, kids) FROM STDIN") as cp:
                 for p in products.values():
                     cp.write_row(p["row"])
             with cur.copy("COPY offer (id, product_id, merchant_name, direct, item_price_gbp, delivery_price_gbp, "
@@ -190,6 +219,21 @@ def load(db_path, url):
             with cur.copy("COPY category (name, products, in_stock) FROM STDIN") as cp:
                 for name, (n, n_in) in sorted(cats.items()):
                     cp.write_row((name, n, n_in))
+            shelves = {}
+            for p in products.values():
+                pg, sec, kind, in_stock = p["row"][19], p["row"][20], p["row"][21], p["row"][16]
+                if pg:
+                    n = shelves.setdefault((pg, sec, kind), [0, 0])
+                    n[0] += 1
+                    n[1] += in_stock
+            position = {}
+            for pg, cfg in site.PAGES.items():
+                for label, _, types, other in site.display_sections(cfg):
+                    for t in [t for t, _ in types] + [other]:
+                        position.setdefault((pg, label, t), len(position))
+            with cur.copy("COPY shelf (page, page_title, subcategory, type, position, products, in_stock) FROM STDIN") as cp:
+                for (pg, sec, kind), (n, n_in) in sorted(shelves.items(), key=lambda kv: position.get(kv[0], 9999)):
+                    cp.write_row((pg, site.PAGES[pg]["title"], sec, kind, position.get((pg, sec, kind), 9999), n, n_in))
             for k, v in {"prices_checked": checked or "", "loaded_at": datetime.now(timezone.utc).isoformat(),
                          "makers": str(len(makers)), "products": str(len(products)),
                          "offers": str(len(offers))}.items():
