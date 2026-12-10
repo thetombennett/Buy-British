@@ -108,6 +108,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .jump-chip[aria-pressed="true"] span{color:rgba(255,255,255,.75)}
 .jump-chip[aria-pressed="true"]::after{content:"✕";font-size:.7rem;margin-left:2px;opacity:.8}
 .jump-chip[hidden]{display:none}
+.type-row{margin:10px 0 0;padding:10px;background:var(--tile);border-radius:16px}
+.type-row[hidden]{display:none}
+.type-chip{min-height:34px;font-size:.8rem;font-weight:600;padding:4px 12px}
+.select-wrap select:disabled{opacity:.5;cursor:not-allowed}
 .select-wrap{position:relative}
 .select-wrap::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);pointer-events:none}
 .select-wrap select{width:100%;min-height:44px;-webkit-appearance:none;appearance:none;font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--ink);background:var(--white);border:1.5px solid var(--border);border-radius:999px;padding:8px 44px 8px 16px;cursor:pointer}

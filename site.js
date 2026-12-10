@@ -74,61 +74,120 @@
     };
   }
 
-  // Category pages: filter the cards already on the page by section (the chips
-  // under the intro, or the dropdown in the filter sheet) and by who they are for.
+  // Category pages: filter the cards already on the page by category (the chips under
+  // the intro, or the dropdown in the filter sheet), by type within a category (a second
+  // row of chips, or the Type dropdown), by who they are for and by tags (dietary,
+  // bike features). A link can open a category or type: page.html#category or #category--type.
   var list = document.getElementById('results');
-  var sectionChips = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.jump-chip'));
+  var sectionChips = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.jump-chip[data-section]'));
+  var typeChips = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.type-chip'));
+  var typeRows = Array.prototype.slice.call(document.querySelectorAll('.type-row'));
   var sectionSelect = document.getElementById('section-select');
+  var typeSelect = document.getElementById('type-select');
   var pageFilters = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.filter[data-gender]'));
-  if (!list && sheetUI && (sectionChips.length || pageFilters.length)) {
+  var tagFilters = list ? [] : Array.prototype.slice.call(document.querySelectorAll('.filter[data-tag]'));
+  if (!list && sheetUI && (sectionChips.length || pageFilters.length || tagFilters.length)) {
     var grids = Array.prototype.slice.call(document.querySelectorAll('main ul.grid'));
-    var chosen = [], section = '';
+    var chosen = [], tags = [], section = '', kind = '';
+    var passes = function (li) {
+      if (chosen.length && chosen.indexOf(li.dataset.g || 'unspecified') === -1) return false;
+      var have = ' ' + (li.dataset.tags || '') + ' ';
+      return tags.every(function (t) { return have.indexOf(' ' + t + ' ') !== -1; });
+    };
     var apply = function () {
-      var total = 0;
+      var total = 0, typeCounts = {};
       grids.forEach(function (grid) {
         var visible = 0;
         Array.prototype.forEach.call(grid.children, function (li) {
-          var show = !chosen.length || chosen.indexOf(li.dataset.g || 'unspecified') !== -1;
+          var ok = passes(li);
+          if (ok && li.dataset.t) typeCounts[li.dataset.t] = (typeCounts[li.dataset.t] || 0) + 1;
+          var show = ok && (!kind || li.dataset.t === kind);
           li.hidden = !show;
           if (show) visible++;
         });
         var heading = grid.previousElementSibling;
         var chip = heading.id && document.querySelector('.jump-chip[data-section="' + heading.id + '"]');
         if (chip) {
-          chip.querySelector('span').textContent = visible;
-          chip.hidden = !visible && section !== heading.id;
+          var all = 0;
+          Array.prototype.forEach.call(grid.children, function (li) { if (passes(li)) all++; });
+          chip.querySelector('span').textContent = all;
+          chip.hidden = !all && section !== heading.id;
           chip.setAttribute('aria-pressed', section === heading.id);
         }
         var inSection = !section || section === heading.id;
         grid.hidden = heading.hidden = !visible || !inSection;
         if (inSection) total += visible;
       });
+      typeRows.forEach(function (row) { row.hidden = row.dataset.parent !== section; });
+      typeChips.forEach(function (chip) {
+        var n = typeCounts[chip.dataset.type] || 0;
+        chip.querySelector('span').textContent = n;
+        chip.hidden = !n && kind !== chip.dataset.type;
+        chip.setAttribute('aria-pressed', kind === chip.dataset.type);
+      });
+      // On phones the chip rows scroll sideways: bring the chosen chips into view.
+      ['.jump-chip[data-section][aria-pressed="true"]', '.type-chip[aria-pressed="true"]'].forEach(function (sel) {
+        var on = document.querySelector(sel);
+        if (!on || on.offsetParent === null) return;
+        var row = on.parentNode, r = on.getBoundingClientRect(), rr = row.getBoundingClientRect();
+        if (row.scrollWidth > row.clientWidth) row.scrollLeft += (r.left - rr.left) - (rr.width - r.width) / 2;
+      });
       if (sectionSelect) { sectionSelect.value = section; sectionSelect.classList.toggle('on', !!section); }
+      if (typeSelect) {
+        Array.prototype.forEach.call(typeSelect.options, function (o) {
+          if (o.value) o.hidden = o.disabled = o.dataset.parent !== section;
+        });
+        typeSelect.disabled = !section || !typeSelect.querySelector('option[data-parent="' + section + '"]');
+        typeSelect.value = kind;
+        typeSelect.classList.toggle('on', !!kind);
+      }
       var active = [];
       if (section) {
         var on = document.querySelector('.jump-chip[data-section="' + section + '"]');
         active.push({ label: on ? on.dataset.label : section, remove: function () { setSection(''); } });
+      }
+      if (kind) {
+        var tOn = document.querySelector('.type-chip[data-type="' + kind + '"]');
+        active.push({ label: tOn ? tOn.dataset.label : kind, remove: function () { setType(''); } });
       }
       pageFilters.forEach(function (f) {
         var isOn = chosen.indexOf(f.dataset.gender) !== -1;
         f.setAttribute('aria-pressed', isOn);
         if (isOn) active.push({ label: f.dataset.label, remove: function () { f.click(); } });
       });
-      sheetUI.update(active, total, function () { chosen = []; section = ''; apply(); });
+      tagFilters.forEach(function (f) {
+        var isOn = tags.indexOf(f.dataset.tag) !== -1;
+        f.setAttribute('aria-pressed', isOn);
+        if (isOn) active.push({ label: f.dataset.label, remove: function () { f.click(); } });
+      });
+      sheetUI.update(active, total, function () { chosen = []; tags = []; section = ''; kind = ''; apply(); });
+    };
+    var scrollToChips = function () {
+      var tools = document.querySelector('.jump');
+      if (tools && tools.getBoundingClientRect().top < 0) tools.scrollIntoView({ block: 'start' });
     };
     var setSection = function (value) {
       section = value;
+      kind = '';
       apply();
-      // Bring the products into view when a section is picked lower down the page.
-      var tools = document.querySelector('.jump');
-      if (value && tools && tools.getBoundingClientRect().top < 0) tools.scrollIntoView({ block: 'start' });
+      if (value) scrollToChips();
+    };
+    var setType = function (value) {
+      kind = value;
+      if (value) section = value.split('--')[0];
+      apply();
+      if (value) scrollToChips();
     };
     sectionChips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         setSection(section === chip.dataset.section ? '' : chip.dataset.section);
       });
     });
+    typeChips.forEach(function (chip) {
+      chip.addEventListener('click', function () { setType(kind === chip.dataset.type ? '' : chip.dataset.type); });
+    });
     if (sectionSelect) sectionSelect.addEventListener('change', function () { setSection(sectionSelect.value); });
+    if (typeSelect) typeSelect.addEventListener('change', function () { setType(typeSelect.value); });
     pageFilters.forEach(function (f) {
       f.querySelector('.n').textContent = document.querySelectorAll(
         'main ul.grid > li[data-g="' + (f.dataset.gender === 'unspecified' ? '' : f.dataset.gender) + '"]').length;
@@ -138,9 +197,17 @@
         apply();
       });
     });
-    // A link to a section (e.g. "See all" on a product page) opens with that section chosen.
-    var start = location.hash.slice(1);
-    if (start && document.querySelector('.jump-chip[data-section="' + start + '"]')) section = start;
+    tagFilters.forEach(function (f) {
+      f.addEventListener('click', function () {
+        var i = tags.indexOf(f.dataset.tag);
+        if (i === -1) tags.push(f.dataset.tag); else tags.splice(i, 1);
+        apply();
+      });
+    });
+    // A link to a category or type (e.g. "See all" on a product page) opens with it chosen.
+    var start = decodeURIComponent(location.hash.slice(1));
+    if (start && document.querySelector('.type-chip[data-type="' + start + '"]')) { kind = start; section = start.split('--')[0]; }
+    else if (start && document.querySelector('.jump-chip[data-section="' + start.split('--')[0] + '"]')) section = start.split('--')[0];
     apply();
   }
 
