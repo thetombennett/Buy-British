@@ -513,7 +513,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
 {medal_symbols()}
 <header class="header">
   <nav class="nav" aria-label="Main navigation">
-    <a class="logo" href="{r}index.html"><img src="{r}buybritish-logo-dark.png" alt="BuyBritish — Supporting British Brands" class="site-logo"></a>
+    <a class="logo" href="{r}index.html"><picture><source type="image/webp" srcset="{r}buybritish-logo-dark-360.webp 2x, {r}buybritish-logo-dark-540.webp 3x"><img src="{r}buybritish-logo-dark-360.png" alt="BuyBritish — Supporting British Brands" class="site-logo" width="180" height="60" fetchpriority="high"></picture></a>
     {search_form(r, "search-header") if header_search else ""}
     <div class="nav-links">
 {links}
