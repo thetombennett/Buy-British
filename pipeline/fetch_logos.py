@@ -53,7 +53,14 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 BADGE = re.compile(r"payment|visa|mastercard|amex|klarna|paypal|apple-?pay|google-?pay|trustpilot|feefo|reviews?\b|"
                    r"award|badge|certif|b-?corp|soil-?association|vegan-?society|fair-?trade|organic-?logo|"
                    r"instagram|facebook|twitter|tiktok|youtube|pinterest|linkedin|flag|cart|basket|search|"
-                   r"menu|close|arrow|chevron|loader|spinner|placeholder|partner|stockist|as-seen|press", re.I)
+                   r"menu|close|arrow|chevron|loader|spinner|placeholder|no-?image|partner|stockist|as-seen|press|vegan|"
+                   r"ocado|waitrose|sainsbury|tesco|amazon|bluesky|threads|regulator|google|gift-?card|"
+                   r"accreditation|member|living-?wage|carbon|planet|1-?percent|great-?taste", re.I)
+# Shops, news sites and directories that rate sources often point to: never a brand's own website.
+NOT_BRAND_SITES = re.compile(r"farmfetch|ethicalsuperstore|greentulip|wikipedia|betterfood|bdaily|vegconomist|"
+                             r"bcorporation|companieshouse|find-and-update|ocado|amazon|etsy|ebay|"
+                             r"shopify|nosh\.com|thecwordmag|teaandcoffee|greatbritishchefs|ethicalconsumer|"
+                             r"specialityfood|retailtimes|thepinknews|printweek|familybusinessunited", re.I)
 PARKED = re.compile(r"\bfor sale\b|domain (is )?for sale|buy this domain|parked|godaddy|sedo|hugedomains|dan\.com|"
                     r"this domain|coming soon|under construction|website expired", re.I)
 SKIP_WORDS = {"the", "and", "of", "co", "company", "ltd", "limited", "uk", "british", "by", "&"}
@@ -80,9 +87,13 @@ def listed_brands():
 
 
 def own_site(name, url):
+    """True when the URL is the brand's own website: its domain holds the brand's whole name."""
     host = urlparse(url).netloc.lower().removeprefix("www.")
+    if not host or NOT_BRAND_SITES.search(host):
+        return False
     joined = host.replace("-", "").replace(".", "")
-    return bool(host) and any(len(t) > 2 and t in joined for t in tokens(name))
+    t = [w for w in tokens(name) if len(w) > 1]
+    return bool(t) and "".join(t) in joined
 
 
 def guesses(name):

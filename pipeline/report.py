@@ -5,6 +5,7 @@
 It reads only the built database and brands.py, never the feed list or its key, so the
 report is safe to commit to the public repo.
 """
+import json
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -82,6 +83,17 @@ def main(db_path, out_path):
         top = sorted(unrated.items(), key=lambda kv: -kv[1])
         out += ["", f"## {name} ({awin_id}): {len(top)} brands not yet rated, {sum(unrated.values()):,} offers", "",
                 ", ".join(f"{b} ({n})" for b, n in top)]
+    # Logos fetch_logos.py collected today: worth a look, as a guessed website can belong to another company.
+    try:
+        logos = json.load(open("logos.json", encoding="utf-8"))
+        today = datetime.now(timezone.utc).date().isoformat()
+        fresh = sorted(n for n, r in logos.items() if r.get("status") == "ok" and r.get("checked") == today)
+        missing = sorted(n for n, r in logos.items() if r.get("status") != "ok")
+        out += ["", f"## Brand logos: {sum(r.get('status') == 'ok' for r in logos.values())} collected", "",
+                "**New today, check they are the right brand:** " + (", ".join(fresh) if fresh else "none"), "",
+                "No logo found yet: " + (", ".join(missing) if missing else "none")]
+    except FileNotFoundError:
+        pass
     open(out_path, "w", encoding="utf-8").write("\n".join(out) + "\n")
     print(f"Status: {len(shops)} merchants, new needing a rating: {', '.join(new) if new else 'none'}")
 
