@@ -75,6 +75,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .tile .count{color:var(--red-text);font-weight:700;font-size:.88rem;white-space:nowrap}
 .mission{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 40px}
 .mission h3{margin-bottom:4px}
+.mission h3 a{color:inherit;text-decoration:none}
+.mission h3 a:hover{text-decoration:underline}
 .mission p{margin:0;font-size:.92rem}
 .app-band{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 40px 36px;overflow:hidden}
 .app-band p{max-width:34em}
