@@ -27,6 +27,7 @@ import html
 import json
 import re
 import sqlite3
+from urllib.parse import quote
 from collections import OrderedDict
 from datetime import datetime
 from pathlib import Path
@@ -342,10 +343,19 @@ def price(p):
     return f"£{p:,.2f}"
 
 
-def image(url):
+def image(url, width=480):
+    """A product photo at tile size, served from a worldwide cache.
+
+    Shopify photos are already resized and cached worldwide by Shopify. Everything else
+    (Ethical Superstore, Ribble, BigCommerce shops) comes from the shop's own server at full
+    size, so it goes through wsrv.nl, a free image cache that resizes it, converts it to WebP
+    and serves it from servers near the visitor. If wsrv.nl fails, the page script falls back
+    to the original photo (see photoFailed)."""
+    if not url:
+        return url
     if "cdn.shopify.com" in url:
-        return url + ("&" if "?" in url else "?") + "width=480"
-    return url
+        return url + ("&" if "?" in url else "?") + f"width={width}"
+    return f"https://wsrv.nl/?url={quote(url, safe='')}&w={width}&we&output=webp&q=80"
 
 
 def load(db_path):
@@ -495,6 +505,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
   <link rel="canonical" href="https://buybritish.co/{"" if file == "index.html" else file}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wsrv.nl">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}site.css?v={ASSET_V}">
 </head>
@@ -843,7 +854,7 @@ def product_page(c, related, checked):
   </section>'''
     body = f'''  <p class="crumb"><a href="{root}shop.html">Shop</a> / <a href="{root}{cfg["file"]}">{esc(cfg["title"])}</a> / <a href="{root}{cfg["file"]}#{slug(c["section"])}">{esc(c["section"])}</a> / {esc(name)}</p>
   <section class="product">
-    <div class="product-image"><img src="{esc(image(c["image_url"]).replace("width=480", "width=900"))}" alt="{esc(name)}" width="900" height="900"></div>
+    <div class="product-image"><img src="{esc(image(c["image_url"], 900))}" alt="{esc(name)}" width="900" height="900"></div>
     <div class="product-info">
       <div class="chip-row">{chips(b, 24)}</div>
       <p class="brand">{esc(b["name"])}</p>
@@ -1333,6 +1344,9 @@ JS = r"""(function () {
   // A product photo that fails to load (the shop has deleted it) becomes a
   // tidy "Photo coming soon" tile instead of a broken image and its alt text.
   function photoFailed(img) {
+    // A resized copy from the image cache failed: try the shop's original photo once.
+    var cached = img.src.indexOf('https://wsrv.nl/') === 0 && /[?&]url=([^&]+)/.exec(img.src);
+    if (cached) { img.src = decodeURIComponent(cached[1]); return; }
     var box = img.closest('.thumb, .product-image');
     if (box) box.classList.add('noimg');
   }
