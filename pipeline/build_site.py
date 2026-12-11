@@ -479,7 +479,8 @@ def podium():
             f'<span>{medal("bronze", 64, True)}</span></div>')
 
 
-NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("about.html", "About us"), ("contact.html", "Contact us")]
+NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("brands.html", "Brands"), ("about.html", "About us"),
+       ("contact.html", "Contact us")]
 
 
 def search_form(root, cls="", value="", form_id=""):
@@ -527,6 +528,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
   <div class="footer-inner">
     <nav class="footer-links" aria-label="Footer">
       <a href="{r}shop.html">Shop</a>
+      <a href="{r}brands.html">Brands</a>
       <a href="{r}search.html">Search</a>
       <a href="{r}for-brands.html#medals">How medal ratings work</a>
       <a href="{r}for-brands.html">For brands and retailers</a>
@@ -857,7 +859,7 @@ def product_page(c, related, checked):
     <div class="product-image"><img src="{esc(image(c["image_url"], 900))}" alt="{esc(name)}" width="900" height="900"></div>
     <div class="product-info">
       <div class="chip-row">{chips(b, 24)}</div>
-      <p class="brand">{esc(b["name"])}</p>
+      <p class="brand"><a href="{root}brands/{slug(b["name"])}.html">{esc(b["name"])}</a></p>
       <h1>{esc(name)}</h1>
       <p class="origin">{(GENDER_NAME[c["gender"]] + " · ") if c["gender"] else ""}{esc(b["origin"])}</p>
       <p class="product-price">{amount}</p>
@@ -867,6 +869,7 @@ def product_page(c, related, checked):
         <h2>{medal(tier, 28)} Why it's rated {TIER_NAME[tier]}</h2>
         <p><strong>{esc(b["reason"])}.</strong> <span class="status status-{b["status"]}">{status}</span></p>
         <p>{esc(b["summary"])} <a href="{esc(b["source"])}" rel="noopener" target="_blank">Read their statement</a></p>
+        <p><a class="text-link" href="{root}brands/{slug(b["name"])}.html">All products from {esc(b["name"])} ›</a></p>
         <p><a class="text-link" href="{root}for-brands.html#medals">What do medal ratings mean? ›</a></p>
       </div>
 
@@ -889,6 +892,104 @@ def product_page(c, related, checked):
   </section>{more}'''
     return layout(f'p/{c["slug"]}.html', f'{name} by {b["name"]} | BuyBritish',
                   (desc or name)[:155], body, "shop.html", root=root)
+
+
+# BRANDS: brands.html lists every brand with products on the site (A to Z, searchable,
+# filterable by medal rating); brands/<slug>.html shows one brand's medal rating, its
+# facts and all its products, grouped by shop page. The feeds carry no brand logos, so
+# each brand gets a monogram tile coloured by its medal rating.
+def monogram(name):
+    words = [w for w in re.findall(r"[A-Za-z0-9]+", name) if w.lower() not in ("the", "and", "of", "co", "ltd")]
+    letters = "".join(w[0] for w in words[:2]).upper() or name[:1].upper()
+    return letters
+
+
+def collect_brands(pages):
+    makers = OrderedDict()
+    for key, sections in pages.items():
+        for cards in sections.values():
+            for c in cards:
+                m = makers.setdefault(c["b"]["name"], {"b": c["b"], "cards": OrderedDict(), "shops": []})
+                m["cards"].setdefault(key, []).append(c)
+                shop = c["b"].get("retailer") or c["b"]["name"]
+                if shop not in m["shops"]:
+                    m["shops"].append(shop)
+    return OrderedDict(sorted(makers.items(), key=lambda kv: kv[0].lower().removeprefix("the ")))
+
+
+def brand_letter(name):
+    first = name.lower().removeprefix("the ")[:1].upper()
+    return first if first.isalpha() else "#"
+
+
+def brand_directory(makers):
+    tiers = OrderedDict((t, sum(m["b"]["tier"] == t for m in makers.values())) for t in ("gold", "silver", "bronze"))
+    letters = OrderedDict()
+    for name, m in makers.items():
+        letters.setdefault(brand_letter(name), []).append((name, m))
+    alphabet = ["#"] + [chr(i) for i in range(65, 91)]
+    jump = "".join(f'<a href="#letter-{"0" if l == "#" else l}">{l}</a>' if l in letters
+                   else f'<span aria-hidden="true">{l}</span>' for l in alphabet if l in letters or l != "#")
+    filters = "".join(f'<button type="button" class="filter" data-tier="{t}" aria-pressed="false">'
+                      f'{medal(t, 18)}{TIER_NAME[t]} <span class="n">{n}</span></button>' for t, n in tiers.items() if n)
+    groups = []
+    for l, rows in letters.items():
+        items = []
+        for name, m in rows:
+            b, n = m["b"], sum(len(v) for v in m["cards"].values())
+            items.append(f'''<li class="brand-row" data-name="{esc(name.lower())}" data-tier="{b["tier"]}">
+  <a href="brands/{slug(name)}.html"><span class="mono mono-{b["tier"]}" aria-hidden="true">{esc(monogram(name))}</span>
+  <span class="bl-main"><span class="bl-name">{esc(name)}</span><span class="bl-meta">{esc(b["origin"])} · {n} product{"s" if n != 1 else ""}</span></span>
+  <span class="chip chip-{b["tier"]}">{medal(b["tier"], 18)}{TIER_NAME[b["tier"]]}</span></a>
+</li>''')
+        groups.append(f'<section class="brand-group" data-letter="{l}"><h2 id="letter-{"0" if l == "#" else l}">{l}</h2>'
+                      f'<ul class="brand-list">\n{chr(10).join(items)}\n</ul></section>')
+    body = f'''  <p class="crumb"><a href="shop.html">Shop</a> / Brands</p>
+  <h1>Brands</h1>
+  <p class="lede">{len(makers)} British brands on BuyBritish, each with a medal rating showing how British it is. Search, or pick a letter, then choose a brand to see everything it makes.</p>
+  <div class="brand-tools">
+    <div class="search brand-search"><input type="search" id="brand-search" placeholder="Search brands" aria-label="Search brands" autocomplete="off"><button type="button" class="search-clear" aria-label="Clear search" hidden>✕</button></div>
+    <div class="filters" role="group" aria-label="Medal rating">{filters}</div>
+  </div>
+  <nav class="az" aria-label="Brands by letter">{jump}</nav>
+  <p class="note" id="brand-count" aria-live="polite"></p>
+  {"".join(groups)}
+  <p class="empty" id="brand-empty" hidden>No brands match. Try a shorter search, or <a href="search.html">search all products</a>.</p>'''
+    return layout("brands.html", "British brands A to Z | BuyBritish",
+                  f"{len(makers)} British brands, each with a medal rating. Find a brand and see all its products.",
+                  body, "brands.html")
+
+
+def brand_detail(name, m, checked):
+    b, root = m["b"], "../"
+    total = sum(len(v) for v in m["cards"].values())
+    facts = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in b.get("facts", []))
+    shops = ", ".join(esc(s) for s in m["shops"])
+    sold = f"Sold direct by {esc(name)}" if b["direct"] and m["shops"] == [b.get("retailer") or name] else f"Sold by {shops}"
+    sections = []
+    for key, cards in m["cards"].items():
+        cfg = PAGES[key]
+        heading = cfg["title"] if len(m["cards"]) > 1 else "All products"
+        sections.append(f'''  <section>
+    <div class="rail-head"><div><h2>{esc(heading)} <span class="count-n">{len(cards)}</span></h2></div>
+      <a class="text-link" href="{root}{cfg["file"]}">Browse {esc(cfg["title"].lower())} ›</a></div>
+    <ul class="grid">
+{chr(10).join(card_html(c, root) for c in sorted(cards, key=lambda c: (c["section"], c.get("type") or "", c["title"])))}
+    </ul>
+  </section>''')
+    body = f'''  <p class="crumb"><a href="{root}brands.html">Brands</a> / {esc(name)}</p>
+  <div class="brand-hero">
+    <span class="mono mono-{b["tier"]} mono-lg" aria-hidden="true">{esc(monogram(name))}</span>
+    <div><h1>{esc(name)}</h1>
+      <p class="lede">{total} product{"s" if total != 1 else ""} in stock · {sold}</p></div>
+  </div>
+  {brand_panel(b)}
+  {f'<dl class="facts">{facts}</dl>' if facts else ""}
+  <p class="note">Prices checked {checked:%-d %B %Y}, delivery not included. <a href="{root}for-brands.html#medals">How medal ratings work</a></p>
+{chr(10).join(sections)}'''
+    return layout(f"brands/{slug(name)}.html", f"{name}: British products and medal rating | BuyBritish",
+                  f"{name} has a {TIER_NAME[b['tier']]} medal rating: {b['reason']}. See all {total} products on BuyBritish.",
+                  body, "brands.html", root=root)
 
 
 def search_index(pages):
@@ -1323,6 +1424,50 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .brand-panel{padding:14px}
 }
 @media (prefers-reduced-motion:reduce){.card a,.tile a,.btn{transition:none}}
+
+.product-info .brand a{color:inherit;text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
+.brand-tools{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin:8px 0 4px}
+.brand-search{flex:1 1 320px;max-width:520px;margin:0}
+.brand-search input{width:100%}
+.brand-tools .filters{margin:0}
+.filter .medal{flex:none}
+.az{display:flex;flex-wrap:wrap;gap:4px;margin:18px 0 4px}
+.az a,.az span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:10px;font-weight:700;font-size:.9rem}
+.az a{background:var(--white);color:var(--navy);text-decoration:none;box-shadow:var(--shadow)}
+.az a:hover{background:var(--navy);color:#fff}
+.az span{color:var(--border)}
+.brand-group h2{margin:26px 0 10px;scroll-margin-top:16px}
+.brand-group[hidden],.brand-row[hidden]{display:none}
+.brand-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.brand-row a{display:flex;align-items:center;gap:14px;background:var(--white);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);min-height:68px}
+.brand-row a:hover{box-shadow:0 4px 16px rgba(11,37,69,.16)}
+.brand-row .chip{position:static;flex:none;margin-left:auto}
+.brand-list li{min-width:0}
+.bl-main{display:flex;flex-direction:column;min-width:0;flex:1}
+.bl-name{font-weight:700;font-size:1rem;line-height:1.25}
+.bl-meta{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mono{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--navy);border:1.5px solid rgba(11,37,69,.12)}
+.mono-gold{background:var(--gold-bg)}.mono-silver{background:var(--silver-bg)}.mono-bronze{background:var(--bronze-bg)}
+.mono-lg{width:72px;height:72px;border-radius:18px;font-size:1.7rem}
+.brand-hero{display:flex;align-items:center;gap:18px;margin:4px 0 8px}
+.brand-hero h1{margin:0}
+.brand-hero .lede{margin:4px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.facts div{background:var(--white);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.facts dt{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:600}
+.count-n{font-family:var(--sans);font-size:.9rem;font-weight:600;color:var(--muted)}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:760px){
+.nav-links{justify-content:center;gap:2px}
+.nav-links{flex-wrap:nowrap}
+.nav-links a{padding:7px 9px;font-size:.95rem;white-space:nowrap}
+}
+@media (max-width:374px){
+.nav-links a{padding:6px 6px;font-size:.86rem}
+.brand-list{grid-template-columns:1fr}
+.az a,.az span{min-width:30px;height:32px}
+}
 """
 
 
@@ -1542,6 +1687,39 @@ JS = r"""(function () {
     apply();
   }
 
+  // Brands page: search by name and filter by medal rating; letters with no match hide.
+  var brandSearch = document.getElementById('brand-search');
+  if (brandSearch) {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.brand-row'));
+    var groupsB = Array.prototype.slice.call(document.querySelectorAll('.brand-group'));
+    var tierBtns = Array.prototype.slice.call(document.querySelectorAll('.filter[data-tier]'));
+    var count = document.getElementById('brand-count'), empty = document.getElementById('brand-empty');
+    var tiersOn = [];
+    var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ''); };
+    rows.forEach(function (r) { r.dataset.key = norm(r.dataset.name); });
+    var applyB = function () {
+      var q = norm(brandSearch.value.trim()), shown = 0;
+      rows.forEach(function (r) {
+        var ok = (!q || r.dataset.key.indexOf(q) !== -1) && (!tiersOn.length || tiersOn.indexOf(r.dataset.tier) !== -1);
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      groupsB.forEach(function (g) { g.hidden = !g.querySelector('.brand-row:not([hidden])'); });
+      tierBtns.forEach(function (b) { b.setAttribute('aria-pressed', tiersOn.indexOf(b.dataset.tier) !== -1); });
+      count.textContent = (q || tiersOn.length) ? shown + ' of ' + rows.length + ' brands' : rows.length + ' brands';
+      empty.hidden = shown > 0;
+    };
+    brandSearch.addEventListener('input', applyB);
+    tierBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = tiersOn.indexOf(b.dataset.tier);
+        if (i === -1) tiersOn.push(b.dataset.tier); else tiersOn.splice(i, 1);
+        applyB();
+      });
+    });
+    applyB();
+  }
+
   // Search page.
   if (!list) return;
   var form = document.getElementById('search-form'), input = form.querySelector('input');
@@ -1691,6 +1869,14 @@ def main():
     files["about.html"] = about_page()
     files["contact.html"] = contact_page()
     files["search.html"] = search_page()
+    makers = collect_brands(pages)
+    files["brands.html"] = brand_directory(makers)
+    bdir = out / "brands"
+    bdir.mkdir(exist_ok=True)
+    for old in bdir.glob("*.html"):
+        old.unlink()
+    for name, m in makers.items():
+        files[f"brands/{slug(name)}.html"] = brand_detail(name, m, checked)
     files["site.css"] = CSS
     files["site.js"] = JS
     files["products.json"] = search_index(pages)
@@ -1708,6 +1894,7 @@ def main():
         (out / name).write_text(text, encoding="utf-8")
     for key, n in counts.items():
         print(f"{PAGES[key]['file']}: {n} products")
+    print(f"brands.html: {len(makers)} brands")
 
 
 if __name__ == "__main__":
