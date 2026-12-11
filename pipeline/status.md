@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-11 13:31 UTC. Prices checked 2026-12-11 13:31 UTC.
+Run at 2026-12-11 13:55 UTC. Prices checked 2026-12-11 13:54 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -11,7 +11,7 @@ Run at 2026-12-11 13:31 UTC. Prices checked 2026-12-11 13:31 UTC.
 | Cornish Sea Salt | 112254 | 42 | 36 | 38 | rated |
 | Ethical Superstore | 3651 | 7,096 | 7,096 | 4,512 | rated |
 | Farmfetch | 75682 | 1,861 | 1,861 | 1,185 | rated |
-| Hudson Shoes UK | 125558 | 451 | 255 | 451 | rated |
+| Hudson Shoes UK | 125558 | 451 | 254 | 451 | rated |
 | Lakeland Fashion | 26373 | 5,473 | 2,450 | 5,286 | rated |
 | Lyle & Scott UK | 24469 | 16,377 | 13,959 | 16,377 | rated |
 | OLPRO | 11300 | 284 | 221 | 284 | rated |
