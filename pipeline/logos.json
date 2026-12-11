@@ -56,13 +56,10 @@
  },
  "Beauty Kitchen": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://www.beautykitchen.co.uk/",
-  "source": "https://beautykitchen.co.uk/cdn/shop/files/cruelty-free_437ede82-54f3-4d36-abf3-870421092afb.png?v=1779271227&width=96",
-  "kind": "header",
-  "on_navy": false,
+  "status": "skipped",
   "override": {
-   "site": "https://www.beautykitchen.co.uk/"
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
   }
  },
  "Belvoir": {
@@ -315,11 +312,11 @@
  },
  "Dock & Bay": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://dock-bay.com/",
-  "source": "https://img1.wsimg.com/isteam/ip/static/pwa-app/logo-default.png/:/rs=w:57,h:57,m",
-  "kind": "icon",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Douglas Willis Butchers": {
   "checked": "2026-12-11",
@@ -382,11 +379,11 @@
  },
  "English Tea Shop": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://englishteashop.co.uk/",
-  "source": "https://img1.wsimg.com/isteam/ip/static/pwa-app/logo-default.png/:/rs=w:57,h:57,m",
-  "kind": "icon",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Equal Exchange": {
   "checked": "2026-12-11",
@@ -406,11 +403,11 @@
  },
  "FLO": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://flo.co.uk/",
-  "source": "https://flo.co.uk/wp-content/uploads/2025/08/FloLogoWhite.png",
-  "kind": "header",
-  "on_navy": true
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Faith In Nature": {
   "checked": "2026-12-11",
@@ -436,11 +433,11 @@
  },
  "Feltham's Farm": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://felthamsfarm.com/",
-  "source": "https://cdn.shopify.com/s/files/1/0977/8941/1665/files/scalogo-180.webp?v=1761496878",
-  "kind": "header",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Fish 4 Ever": {
   "checked": "2026-12-11",
@@ -786,11 +783,11 @@
  },
  "Mous": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://mous.co/",
-  "source": "https://www.mous.co/cdn/shop/t/303/assets/logo.svg?v=67976617413899961491796823624",
-  "kind": "jsonld",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Mrs Darlington's": {
   "checked": "2026-12-11",
@@ -852,13 +849,10 @@
  },
  "Netherton Foundry": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://www.netherton-foundry.co.uk/",
-  "source": "https://www.netherton-foundry.co.uk/image/catalog/Banners/NFS Website Banner 2018.png",
-  "kind": "header",
-  "on_navy": false,
+  "status": "skipped",
   "override": {
-   "site": "https://www.netherton-foundry.co.uk/"
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
   }
  },
  "Nkuku": {
@@ -919,11 +913,11 @@
  },
  "Pachamama": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://www.pachamama.com/",
-  "source": "https://www.pachamama.com/wp-content/themes/pachamama/images/pachamama-logo.png",
-  "kind": "header",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Panda London": {
   "checked": "2026-12-11",
@@ -1235,19 +1229,19 @@
  },
  "The Honey Project": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://honey-project.com/",
-  "source": "https://img1.wsimg.com/isteam/ip/static/pwa-app/logo-default.png/:/rs=w:57,h:57,m",
-  "kind": "icon",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "The Lab Co.": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://lab.co.uk/",
-  "source": "https://images.ctfassets.net/07137soj0xlc/7E3bAZcCNjA3zNGFlcIIMX/a386a2c80505f9944290e105987d8036/Brands_EASports.png",
-  "kind": "header",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "The Scottish Bee Company": {
   "checked": "2026-12-11",
@@ -1309,11 +1303,11 @@
  },
  "Trailhead": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://trailhead.salesforce.com/",
-  "source": "https://trailhead.salesforce.com/logo.png",
-  "kind": "jsonld",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "Transform Trade": {
   "checked": "2026-12-11",
@@ -1408,11 +1402,11 @@
  },
  "ecoLiving": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://www.ecoliving.co.uk/",
-  "source": "https://www.ecoliving.co.uk/user/templates/ecoliving-2024-retail/ecoLiving-logo-400.png",
-  "kind": "header",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  },
  "falfungi": {
   "checked": "2026-12-11",
@@ -1424,10 +1418,10 @@
  },
  "neat.": {
   "checked": "2026-12-11",
-  "status": "ok",
-  "site": "https://www.neatacoustics.com/",
-  "source": "https://www.neatacoustics.com/cdn/shop/files/neatlogoresized1.png?v=1767007641&width=173",
-  "kind": "header",
-  "on_navy": false
+  "status": "skipped",
+  "override": {
+   "skip": true,
+   "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+  }
  }
 }
