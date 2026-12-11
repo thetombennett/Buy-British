@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-11 14:02 UTC. Prices checked 2026-12-11 14:01 UTC.
+Run at 2026-12-11 15:11 UTC. Prices checked 2026-12-11 15:11 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -13,17 +13,17 @@ Run at 2026-12-11 14:02 UTC. Prices checked 2026-12-11 14:01 UTC.
 | Farmfetch | 75682 | 1,861 | 1,861 | 1,185 | rated |
 | Hudson Shoes UK | 125558 | 451 | 254 | 451 | rated |
 | Lakeland Fashion | 26373 | 5,473 | 2,450 | 5,286 | rated |
-| Lyle & Scott UK | 24469 | 16,377 | 13,959 | 16,377 | rated |
+| Lyle & Scott UK | 24469 | 16,377 | 13,953 | 16,377 | rated |
 | OLPRO | 11300 | 284 | 221 | 284 | rated |
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
 | Proviz | 5010 | 867 | 691 | 867 | rated |
 | Ribble Cycles | 5923 | 726 | 705 | 371 | rated |
-| Rounton Coffee | 28863 | 551 | 167 | 301 | rated |
-| Scottish Fine Soaps UK | 101517 | 264 | 228 | 257 | rated |
+| Rounton Coffee | 28863 | 551 | 166 | 301 | rated |
+| Scottish Fine Soaps UK | 101517 | 264 | 222 | 257 | rated |
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
 | The Cornish Seaweed Bath Company | 118257 | 119 | 108 | 101 | rated |
-| The Great British Yarn Company | 114768 | 2,708 | 1,954 | 2,703 | rated |
+| The Great British Yarn Company | 114768 | 2,708 | 1,929 | 2,703 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
 | Twinings Teashop | 3578 | 596 | 572 | 535 | rated |
 | Wave SUPs | 36890 | 136 | 100 | 136 | rated |
