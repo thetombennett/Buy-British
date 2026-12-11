@@ -41,13 +41,13 @@ jobs:
       - name: Build database
         run: python import.py 'feeds/*.csv' buybritish.db --no-direct
 
-      - name: Write status report (pipeline/status.md)
-        run: python report.py buybritish.db status.md
-
       - name: Collect brand logos (logos/)
         continue-on-error: true   # a logo problem never stops the refresh
         timeout-minutes: 12
         run: python fetch_logos.py ../logos
+
+      - name: Write status report (pipeline/status.md)
+        run: python report.py buybritish.db status.md
 
       - name: Rebuild website
         run: |

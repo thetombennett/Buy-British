@@ -1,23 +1,69 @@
 {
+ "Beauty Kitchen": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
  "Belvoir": {
   "site": "https://www.belvoirdrinks.com/"
  },
- "Linwoods": {
-  "site": "https://www.linwoodshealthfoods.com/"
- },
- "Lazy Day": {
-  "site": "https://www.lazydayfoods.com/"
+ "Dock & Bay": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
  },
  "Dragonfly Tea": {
   "site": "https://www.dragonflyteas.com/"
  },
+ "English Tea Shop": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "FLO": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "Feltham's Farm": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "Lazy Day": {
+  "site": "https://www.lazydayfoods.com/"
+ },
+ "Linwoods": {
+  "site": "https://www.linwoodshealthfoods.com/"
+ },
+ "Mous": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
  "Netherton Foundry": {
-  "site": "https://www.netherton-foundry.co.uk/"
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "Pachamama": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
  },
  "RSPB": {
   "site": "https://www.rspb.org.uk/"
  },
- "Beauty Kitchen": {
-  "site": "https://www.beautykitchen.co.uk/"
+ "The Honey Project": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "The Lab Co.": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "Trailhead": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "ecoLiving": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
+ },
+ "neat.": {
+  "skip": true,
+  "why": "auto-collected logo was wrong (checked 11 Dec 2026); add {\"logo\": url} to use the right one"
  }
 }

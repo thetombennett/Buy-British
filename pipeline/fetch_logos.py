@@ -55,7 +55,8 @@ BADGE = re.compile(r"payment|visa|mastercard|amex|klarna|paypal|apple-?pay|googl
                    r"instagram|facebook|twitter|tiktok|youtube|pinterest|linkedin|flag|cart|basket|search|"
                    r"menu|close|arrow|chevron|loader|spinner|placeholder|no-?image|partner|stockist|as-seen|press|vegan|"
                    r"ocado|waitrose|sainsbury|tesco|amazon|bluesky|threads|regulator|google|gift-?card|"
-                   r"accreditation|member|living-?wage|carbon|planet|1-?percent|great-?taste", re.I)
+                   r"accreditation|member|living-?wage|carbon|planet|1-?percent|great-?taste|cruelty|leaping-?bunny|"
+                   r"cheese-?makers|association|guild|society", re.I)
 # Shops, news sites and directories that rate sources often point to: never a brand's own website.
 NOT_BRAND_SITES = re.compile(r"farmfetch|ethicalsuperstore|greentulip|wikipedia|betterfood|bdaily|vegconomist|"
                              r"bcorporation|companieshouse|find-and-update|ocado|amazon|etsy|ebay|"
