@@ -214,6 +214,39 @@
     apply();
   }
 
+  // Brands page: search by name and filter by medal rating; letters with no match hide.
+  var brandSearch = document.getElementById('brand-search');
+  if (brandSearch) {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.brand-row'));
+    var groupsB = Array.prototype.slice.call(document.querySelectorAll('.brand-group'));
+    var tierBtns = Array.prototype.slice.call(document.querySelectorAll('.filter[data-tier]'));
+    var count = document.getElementById('brand-count'), empty = document.getElementById('brand-empty');
+    var tiersOn = [];
+    var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ''); };
+    rows.forEach(function (r) { r.dataset.key = norm(r.dataset.name); });
+    var applyB = function () {
+      var q = norm(brandSearch.value.trim()), shown = 0;
+      rows.forEach(function (r) {
+        var ok = (!q || r.dataset.key.indexOf(q) !== -1) && (!tiersOn.length || tiersOn.indexOf(r.dataset.tier) !== -1);
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      groupsB.forEach(function (g) { g.hidden = !g.querySelector('.brand-row:not([hidden])'); });
+      tierBtns.forEach(function (b) { b.setAttribute('aria-pressed', tiersOn.indexOf(b.dataset.tier) !== -1); });
+      count.textContent = (q || tiersOn.length) ? shown + ' of ' + rows.length + ' brands' : rows.length + ' brands';
+      empty.hidden = shown > 0;
+    };
+    brandSearch.addEventListener('input', applyB);
+    tierBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = tiersOn.indexOf(b.dataset.tier);
+        if (i === -1) tiersOn.push(b.dataset.tier); else tiersOn.splice(i, 1);
+        applyB();
+      });
+    });
+    applyB();
+  }
+
   // Search page.
   if (!list) return;
   var form = document.getElementById('search-form'), input = form.querySelector('input');
