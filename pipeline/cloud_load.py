@@ -21,6 +21,7 @@ import os
 import re
 import sqlite3
 import sys
+from pathlib import Path
 from datetime import datetime, timezone
 
 import psycopg
@@ -93,6 +94,7 @@ CREATE TABLE IF NOT EXISTS shelf (
     in_stock        INTEGER NOT NULL,
     PRIMARY KEY (page, subcategory, type)
 );
+ALTER TABLE maker ADD COLUMN IF NOT EXISTS logo_url TEXT;  -- https://buybritish.co/logos/<slug>.webp, or NULL
 -- Columns added after the first load (9 Dec 2026): where the product sits on the shop pages.
 ALTER TABLE product ADD COLUMN IF NOT EXISTS page TEXT;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS subcategory TEXT;
@@ -198,10 +200,13 @@ def load(db_path, url):
         conn.commit()
         with conn.transaction(), conn.cursor() as cur:
             cur.execute("TRUNCATE offer, product, maker, category, shelf, meta")
-            with cur.copy("COPY maker (id, name, tier, tier_rank, medal, facts, direct, product_count) FROM STDIN") as cp:
+            logos = Path(__file__).resolve().parent.parent / "logos"
+            with cur.copy("COPY maker (id, name, tier, tier_rank, medal, facts, direct, product_count, logo_url) FROM STDIN") as cp:
                 for m in makers.values():
+                    s = site.slug(m["name"])
+                    logo = f"https://buybritish.co/logos/{s}.webp" if (logos / f"{s}.webp").exists() else None
                     cp.write_row((m["id"], m["name"], m["tier"], m["tier_rank"], Jsonb(m["medal"]),
-                                  Jsonb(m["facts"]), m["direct"], len(m["products"])))
+                                  Jsonb(m["facts"]), m["direct"], len(m["products"]), logo))
             with cur.copy("COPY product (id, title, description, category, category_path, gender, image_url, maker_id, "
                           "brand, range, tier, tier_rank, medal, direct, from_price_gbp, total_price_gbp, in_stock, "
                           "merchant_name, affiliate_url, page, subcategory, type, tags, kids) FROM STDIN") as cp:

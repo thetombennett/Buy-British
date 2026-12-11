@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install "psycopg[binary]==3.2.*"
+        run: pip install "psycopg[binary]==3.2.*" requests beautifulsoup4 pillow cairosvg
 
       - name: Download feeds
         env:
@@ -43,6 +43,11 @@ jobs:
 
       - name: Write status report (pipeline/status.md)
         run: python report.py buybritish.db status.md
+
+      - name: Collect brand logos (logos/)
+        continue-on-error: true   # a logo problem never stops the refresh
+        timeout-minutes: 12
+        run: python fetch_logos.py ../logos
 
       - name: Rebuild website
         run: |

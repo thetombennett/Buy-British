@@ -535,7 +535,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
       <a href="{r}about.html">About us</a>
       <a href="{r}contact.html">Contact us</a>
     </nav>
-    <p class="disclosure">We may earn a small commission when you buy through some of our links. It never affects a medal rating.</p>
+    <p class="disclosure">We may earn a small commission when you buy through some of our links. It never affects a medal rating. Brand names and logos belong to their owners.</p>
     <p class="copy">© 2026 BuyBritish</p>
   </div>
 </footer>
@@ -917,6 +917,19 @@ def collect_brands(pages):
     return OrderedDict(sorted(makers.items(), key=lambda kv: kv[0].lower().removeprefix("the ")))
 
 
+LOGOS = set()  # brand slugs with a logo in logos/ (filled in main from the output folder)
+
+
+def brand_tile(name, tier, root="", large=False):
+    """The brand's logo (collected by fetch_logos.py), or a monogram tile if it has none."""
+    s, cls = slug(name), f"mono mono-{tier}" + (" mono-lg" if large else "")
+    if s in LOGOS:
+        px = 72 if large else 44
+        return (f'<span class="{cls} mono-logo"><picture><source type="image/webp" srcset="{root}logos/{s}.webp">'
+                f'<img src="{root}logos/{s}.png" alt="{esc(name)} logo" width="{px}" height="{px}" loading="lazy"></picture></span>')
+    return f'<span class="{cls}" aria-hidden="true">{esc(monogram(name))}</span>'
+
+
 def brand_letter(name):
     first = name.lower().removeprefix("the ")[:1].upper()
     return first if first.isalpha() else "#"
@@ -938,7 +951,7 @@ def brand_directory(makers):
         for name, m in rows:
             b, n = m["b"], sum(len(v) for v in m["cards"].values())
             items.append(f'''<li class="brand-row" data-name="{esc(name.lower())}" data-tier="{b["tier"]}">
-  <a href="brands/{slug(name)}.html"><span class="mono mono-{b["tier"]}" aria-hidden="true">{esc(monogram(name))}</span>
+  <a href="brands/{slug(name)}.html">{brand_tile(name, b["tier"])}
   <span class="bl-main"><span class="bl-name">{esc(name)}</span><span class="bl-meta">{esc(b["origin"])} · {n} product{"s" if n != 1 else ""}</span></span>
   <span class="chip chip-{b["tier"]}">{medal(b["tier"], 18)}{TIER_NAME[b["tier"]]}</span></a>
 </li>''')
@@ -979,7 +992,7 @@ def brand_detail(name, m, checked):
   </section>''')
     body = f'''  <p class="crumb"><a href="{root}brands.html">Brands</a> / {esc(name)}</p>
   <div class="brand-hero">
-    <span class="mono mono-{b["tier"]} mono-lg" aria-hidden="true">{esc(monogram(name))}</span>
+    {brand_tile(name, b["tier"], root, large=True)}
     <div><h1>{esc(name)}</h1>
       <p class="lede">{total} product{"s" if total != 1 else ""} in stock · {sold}</p></div>
   </div>
@@ -1449,6 +1462,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .mono{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--navy);border:1.5px solid rgba(11,37,69,.12)}
 .mono-gold{background:var(--gold-bg)}.mono-silver{background:var(--silver-bg)}.mono-bronze{background:var(--bronze-bg)}
 .mono-lg{width:72px;height:72px;border-radius:18px;font-size:1.7rem}
+.mono-logo{background:#fff;overflow:hidden;border-width:2px}
+.mono-logo.mono-gold{border-color:#E8B53A}.mono-logo.mono-silver{border-color:#AEB9C7}.mono-logo.mono-bronze{border-color:#C98A55}
+.mono-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .brand-hero{display:flex;align-items:center;gap:18px;margin:4px 0 8px}
 .brand-hero h1{margin:0}
 .brand-hero .lede{margin:4px 0 0}
@@ -1869,6 +1885,7 @@ def main():
     files["about.html"] = about_page()
     files["contact.html"] = contact_page()
     files["search.html"] = search_page()
+    LOGOS.update(p.stem for p in (out / "logos").glob("*.webp"))
     makers = collect_brands(pages)
     files["brands.html"] = brand_directory(makers)
     bdir = out / "brands"
