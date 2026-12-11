@@ -756,7 +756,7 @@ def home_page(pages, counts, checked):
   <p class="note centre">Prices checked {checked:%-d %B %Y}, delivery not included.</p>
 
   <section class="mission">
-    <div><h3>Discover brands</h3><p>Explore British businesses and the products they offer.</p></div>
+    <div><h3><a href="brands.html">Discover brands ›</a></h3><p>Explore British businesses and the products they offer. <a class="text-link" href="brands.html">See all brands</a></p></div>
     <div><h3>See how British it is</h3><p>Every product carries a medal rating showing where its brand is based and where it is made.</p></div>
     <div><h3>Shop with intent</h3><p>Make intentional choices about the businesses and products you support.</p></div>
   </section>
@@ -1248,6 +1248,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .tile .count{color:var(--red-text);font-weight:700;font-size:.88rem;white-space:nowrap}
 .mission{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 40px}
 .mission h3{margin-bottom:4px}
+.mission h3 a{color:inherit;text-decoration:none}
+.mission h3 a:hover{text-decoration:underline}
 .mission p{margin:0;font-size:.92rem}
 .app-band{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 40px 36px;overflow:hidden}
 .app-band p{max-width:34em}
