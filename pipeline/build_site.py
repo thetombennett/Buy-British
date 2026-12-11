@@ -925,7 +925,8 @@ def brand_tile(name, tier, root="", large=False):
     if s in LOGOS:
         px = 72 if large else 44
         return (f'<span class="{cls} mono-logo"><picture><source type="image/webp" srcset="{root}logos/{s}.webp">'
-                f'<img src="{root}logos/{s}.png" alt="{esc(name)} logo" width="{px}" height="{px}" loading="lazy"></picture></span>')
+                f'<img src="{root}logos/{s}.png" alt="{esc(name)} logo" width="{px}" height="{px}" decoding="async"'
+                f'{"" if large else " fetchpriority=" + chr(34) + "low" + chr(34)}></picture></span>')
     return f'<span class="{cls}" aria-hidden="true">{esc(monogram(name))}</span>'
 
 
@@ -1463,6 +1464,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .mono-lg{width:72px;height:72px;border-radius:18px;font-size:1.7rem}
 .mono-logo{background:#fff;overflow:hidden;border-width:2px}
 .mono-logo.mono-gold{border-color:#E8B53A}.mono-logo.mono-silver{border-color:#AEB9C7}.mono-logo.mono-bronze{border-color:#C98A55}
+.mono-logo picture{display:block;width:100%;height:100%}
 .mono-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .brand-hero{display:flex;align-items:center;gap:18px;margin:4px 0 8px}
 .brand-hero h1{margin:0}
