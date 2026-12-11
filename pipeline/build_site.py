@@ -479,8 +479,7 @@ def podium():
             f'<span>{medal("bronze", 64, True)}</span></div>')
 
 
-NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("brands.html", "Brands"), ("about.html", "About us"),
-       ("contact.html", "Contact us")]
+NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("brands.html", "Brands"), ("about.html", "About us")]  # Contact us is in the footer
 
 
 def search_form(root, cls="", value="", form_id=""):
