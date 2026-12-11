@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-11 13:24 UTC. Prices checked 2026-12-11 13:23 UTC.
+Run at 2026-12-11 13:28 UTC. Prices checked 2026-12-11 13:28 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -39,3 +39,9 @@ New Forest Shortbread (80), Exmoor Caviar (44), Biggar Spirits (33), Curing Rebe
 ## The Great British Yarn Company (114768): 1 brands not yet rated, 5 offers
 
 The Great British Yarn Company (5)
+
+## Brand logos: 111 collected
+
+**New today, check they are the right brand:** Alara, Amnesty International, Appleby Creamery, Benevo, Bigjigs Toys, Biona, Booja Booja, Botivo, Bower Collective, Bramley, Bray Cured, British Made Gifts, Buttermilk, Carleys, Carmarthen Deli, Chimney Sheep, Circular & Co, Clearspring, Cobble Lane Cured, Cornish Chillies, Cornish Sea Salt, Dalit Goods, Delphis, Denbies, Dri Pak, Eco Green Living, Ecoegg, Equal Exchange, Essential Trading, Farmhouse Biscuits, Forest Feast, Friendly Soap, Fruit Pig, Fushi, Fussy, Geo Organics, Georganics, Gibsons, Good Bubble, Grumpy Mule, Hodmedods, Hug Rug, Kit & Kin, Kite Clothing, Komodo, La Jewellery, Lakeland Leather, Land Chocolate, LoveRaw, Lumie, Maliks Honey, Marigold, Miniml, Monty Bojangles, Moo Free, Mooncup, Mrs Darlington's, Mummy Meegz, Nairns, National Trust, Natracare, Neal's Yard Remedies, Nkuku, Nomads, OLPRO, Odylique, Organic Kitchen, Panda London, Peper Harow, Popcorn Shed, Primrose Herd, Respiin, Ribble, Rounton Coffee, Salt of the Earth, SaltPig Curing Company, Scottish Fine Soaps, Sea Sisters, Seep, Seilich, Shower Blocks, Shropshire Salumi, Shropshire Spice Company, Shropshire Truffles, Silverstick, Silverstick + Matt Sewell, Sip Syrup, Sirdar, So Just Shop, Soap Folk, Spice Kitchen, Stylecraft, Swoon London, TOTM Limited, TUSTING, The Cheeky Panda, The Cornish Seaweed Bath Co., The Travelling Bee Company, Thought, Thursday Cottage, Tired Mums Coffee, Tisserand, Transform Trade, Twinings, Ullapool Smokehouse, VENT for Change, Warrendale Wagyu, Wave SUPs, Welsh Smokery, Zaytoun, falfungi
+
+No logo found yet: none

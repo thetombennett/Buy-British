@@ -1,4 +1,9 @@
 {
+ "A Slice of Green": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Alara": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -6,6 +11,16 @@
   "source": "https://alara.co.uk/wp-content/uploads/2018/11/alara-logo.png",
   "kind": "header",
   "on_navy": false
+ },
+ "All Riot": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Alter/native By Suma": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Amnesty International": {
   "checked": "2026-12-11",
@@ -15,6 +30,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Annie's Herb Kitchen": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Appleby Creamery": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -22,6 +42,37 @@
   "source": "https://applebycreamery.co.uk/wp-content/uploads/2019/06/logo.png",
   "kind": "header",
   "on_navy": false
+ },
+ "BOHNS Rubs & Seasonings": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Balmonds": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://balmonds.com/?shpxid=a8035543-ee52-41a1-bea3-fb7562e5949a",
+  "reason": "no usable logo on the site"
+ },
+ "Beauty Kitchen": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.beautykitchen.co.uk/",
+  "source": "https://beautykitchen.co.uk/cdn/shop/files/cruelty-free_437ede82-54f3-4d36-abf3-870421092afb.png?v=1779271227&width=96",
+  "kind": "header",
+  "on_navy": false,
+  "override": {
+   "site": "https://www.beautykitchen.co.uk/"
+  }
+ },
+ "Belvoir": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.belvoirdrinks.com/",
+  "reason": "ConnectTimeout",
+  "override": {
+   "site": "https://www.belvoirdrinks.com/"
+  }
  },
  "Benevo": {
   "checked": "2026-12-11",
@@ -39,6 +90,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Bio-D": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Biona": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -46,6 +102,11 @@
   "source": "https://biona.co.uk/cdn/shop/files/Biona_Organic_Primary_Logo_SMALL_RGB.png?v=1735818730",
   "kind": "header",
   "on_navy": false
+ },
+ "Blasus Welshcakes": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Booja Booja": {
   "checked": "2026-12-11",
@@ -95,6 +156,11 @@
   "kind": "header",
   "on_navy": true
  },
+ "Brock & Morten": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Buttermilk": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -102,6 +168,17 @@
   "source": "https://www.buttermilk.co.uk/cdn/shop/files/Butterm_lk_logo_2021_FINAL_Wordmark_Strpline-BLK_copy_240x@2x.png?v=1624892029",
   "kind": "header",
   "on_navy": true
+ },
+ "Caerwent Craft Chocolate": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.caerwentcraftchocolate.co.uk/",
+  "reason": "no usable logo on the site"
+ },
+ "Caf\u00e9direct": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Carleys": {
   "checked": "2026-12-11",
@@ -119,6 +196,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Cartwright & Butler": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Chimney Sheep": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -126,6 +208,17 @@
   "source": "https://chimneysheep.co.uk/cdn/shop/files/CS_Logo_RATIO_2-1_2000x1000_2.png?crop=center&height=100&v=1694688977&width=200",
   "kind": "jsonld",
   "on_navy": false
+ },
+ "Chococo": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.chococo.co.uk/",
+  "reason": "no usable logo on the site"
+ },
+ "Chocolat Chocolat": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Circular & Co": {
   "checked": "2026-12-11",
@@ -151,6 +244,20 @@
   "kind": "header",
   "on_navy": false
  },
+ "Cocoa Loco": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.cocoaloco.com/",
+  "reason": "no usable logo on the site"
+ },
+ "Conscious Skincare": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://conscious-skincare.com/",
+  "source": "https://customers.seomanager.com/knowledgegraph/logo/conscious-skincare_myshopify_com_logo.jpg",
+  "kind": "jsonld",
+  "on_navy": false
+ },
  "Cornish Chillies": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -166,6 +273,21 @@
   "source": "https://www.cornishseasalt.co.uk/cdn/shop/files/CSSLogo.svg?v=1727786929&width=200",
   "kind": "header",
   "on_navy": false
+ },
+ "Cote Hill Cheese": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Crwst": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Cygnet Yarns": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Dalit Goods": {
   "checked": "2026-12-11",
@@ -191,6 +313,33 @@
   "kind": "header",
   "on_navy": false
  },
+ "Dock & Bay": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://dock-bay.com/",
+  "source": "https://img1.wsimg.com/isteam/ip/static/pwa-app/logo-default.png/:/rs=w:57,h:57,m",
+  "kind": "icon",
+  "on_navy": false
+ },
+ "Douglas Willis Butchers": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Doves Farm": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Dragonfly Tea": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.dragonflyteas.com/",
+  "reason": "SSLError",
+  "override": {
+   "site": "https://www.dragonflyteas.com/"
+  }
+ },
  "Dri Pak": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -198,6 +347,12 @@
   "source": "https://www.dri-pak.co.uk/images/logo.svg",
   "kind": "jsonld",
   "on_navy": false
+ },
+ "Eat Real": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://eatrealsnacks.com/",
+  "reason": "no usable logo on the site"
  },
  "Eco Green Living": {
   "checked": "2026-12-11",
@@ -213,6 +368,24 @@
   "site": "https://ecoegg.com/",
   "source": "https://ecoegg.com/cdn/shop/files/ecoegg-logo1.png?v=1752076092&width=280",
   "kind": "header",
+  "on_navy": false
+ },
+ "Ecoleaf": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Elvis & Kresse": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "English Tea Shop": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://englishteashop.co.uk/",
+  "source": "https://img1.wsimg.com/isteam/ip/static/pwa-app/logo-default.png/:/rs=w:57,h:57,m",
+  "kind": "icon",
   "on_navy": false
  },
  "Equal Exchange": {
@@ -231,12 +404,55 @@
   "kind": "header",
   "on_navy": false
  },
+ "FLO": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://flo.co.uk/",
+  "source": "https://flo.co.uk/wp-content/uploads/2025/08/FloLogoWhite.png",
+  "kind": "header",
+  "on_navy": true
+ },
+ "Faith In Nature": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.faithinnature.co.uk/",
+  "reason": "no usable logo on the site"
+ },
+ "Farm Butchers": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.farmbutchers.co.uk/",
+  "source": "https://www.farmbutchers.co.uk/cdn/shop/files/farm-butchers-logo.png?v=1768317589&width=320",
+  "kind": "header",
+  "on_navy": false
+ },
  "Farmhouse Biscuits": {
   "checked": "2026-12-11",
   "status": "ok",
   "site": "https://www.farmhouse-biscuits.co.uk/",
   "source": "https://www.farmhouse-biscuits.co.uk/wp-content/uploads/fbrfg/apple-touch-icon.png",
   "kind": "icon",
+  "on_navy": false
+ },
+ "Feltham's Farm": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://felthamsfarm.com/",
+  "source": "https://cdn.shopify.com/s/files/1/0977/8941/1665/files/scalogo-180.webp?v=1761496878",
+  "kind": "header",
+  "on_navy": false
+ },
+ "Fish 4 Ever": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Fluxies": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://fluxies.co.uk/",
+  "source": "https://fluxies.co.uk/cdn/shop/files/fllogo_6ec89857-d02d-4360-b3d8-6aea38e63284.png?v=1721854350&width=100",
+  "kind": "header",
   "on_navy": false
  },
  "Forest Feast": {
@@ -247,6 +463,11 @@
   "kind": "header",
   "on_navy": true
  },
+ "Freee by Doves Farm": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Friendly Soap": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -254,6 +475,12 @@
   "source": "https://friendlysoap.co.uk/cdn/shop/files/friendly_soap_xmas_logo_tree_e83ae10c-f42e-49f1-b94d-4f1e249e1cd7.gif?v=1796140544&width=440",
   "kind": "header",
   "on_navy": false
+ },
+ "Frugi": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.frugi.co.uk/",
+  "reason": "no usable logo on the site"
  },
  "Fruit Pig": {
   "checked": "2026-12-11",
@@ -311,6 +538,12 @@
   "kind": "header",
   "on_navy": false
  },
+ "Green People": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.greenpeople.co.uk/",
+  "reason": "no usable logo on the site"
+ },
  "Grumpy Mule": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -318,6 +551,16 @@
   "source": "https://grumpymule.co.uk/cdn/shop/t/29/assets/icon-grumpy-mule-nav-logo.svg?v=96682260176521956771731943069",
   "kind": "jsonld",
   "on_navy": false
+ },
+ "Hayfield": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Hip Pop": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Hodmedods": {
   "checked": "2026-12-11",
@@ -327,6 +570,12 @@
   "kind": "jsonld",
   "on_navy": false
  },
+ "Hudson": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://hudsonshoes.com/",
+  "reason": "no usable logo on the site"
+ },
  "Hug Rug": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -334,6 +583,35 @@
   "source": "https://hugrug.co.uk/cdn/shop/files/Group_1.svg?v=1758108664",
   "kind": "jsonld",
   "on_navy": false
+ },
+ "Island Bakery Organics": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Isle of Mull Seaweed": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "James White": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://jameswhite.co.uk/",
+  "source": "https://jameswhite.co.uk/cdn/shop/files/James-White_logo_1000x1000.png?v=1742571400",
+  "kind": "header",
+  "on_navy": false
+ },
+ "John Howe Turkeys": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Just Wholefoods": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.justwholefoods.co.uk/",
+  "reason": "no usable logo on the site"
  },
  "Kit & Kin": {
   "checked": "2026-12-11",
@@ -359,6 +637,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "LIGA": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "La Jewellery": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -383,6 +666,38 @@
   "kind": "header",
   "on_navy": false
  },
+ "Lazy Day": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.lazydayfoods.com/",
+  "source": "https://images.squarespace-cdn.com/content/v1/57f518e3f5e2315a042bedea/dd67cfa9-f944-4375-9650-e62a65f716c7/Lazyday+Logo+RGB+Mono.png?format=1500w",
+  "kind": "header",
+  "on_navy": false,
+  "override": {
+   "site": "https://www.lazydayfoods.com/"
+  }
+ },
+ "Lazy Scientist": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Lily & Me": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Linwoods": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.linwoodshealthfoods.com/",
+  "source": "https://linwoodshealthfoods.com/wp-content/uploads/2020/11/Linwoods-logo-website-desktop-e1589917133412.png",
+  "kind": "jsonld",
+  "on_navy": false,
+  "override": {
+   "site": "https://www.linwoodshealthfoods.com/"
+  }
+ },
  "LoveRaw": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -398,6 +713,11 @@
   "source": "https://www.lumie.com/cdn/shop/files/logo-colour.svg?v=1752491243&width=110",
   "kind": "header",
   "on_navy": false
+ },
+ "Lyle & Scott": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Maliks Honey": {
   "checked": "2026-12-11",
@@ -415,6 +735,18 @@
   "kind": "header",
   "on_navy": false
  },
+ "Meat Fish Cheese": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://meatfishcheese.com/",
+  "reason": "no usable logo on the site"
+ },
+ "Meridian Foods": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://meridian-foods.com/",
+  "reason": "no usable logo on the site"
+ },
  "Miniml": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -422,6 +754,11 @@
   "source": "https://minimlrefills.co.uk/cdn/shop/files/Miniml-Logo---web_2.png?v=1769512908&width=220",
   "kind": "header",
   "on_navy": false
+ },
+ "Montezumas Chocolates": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Monty Bojangles": {
   "checked": "2026-12-11",
@@ -447,6 +784,14 @@
   "kind": "header",
   "on_navy": false
  },
+ "Mous": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://mous.co/",
+  "source": "https://www.mous.co/cdn/shop/t/303/assets/logo.svg?v=67976617413899961491796823624",
+  "kind": "jsonld",
+  "on_navy": false
+ },
  "Mrs Darlington's": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -454,6 +799,11 @@
   "source": "https://mrsdarlingtons.com/wp-content/themes/deploy/library/images/logo.png",
   "kind": "header",
   "on_navy": false
+ },
+ "Mudd & Water": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Mummy Meegz": {
   "checked": "2026-12-11",
@@ -487,6 +837,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Natural Collection Select": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Neal's Yard Remedies": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -494,6 +849,17 @@
   "source": "https://www.nealsyardremedies.com/cdn/shop/files/logo-trans-bg_b7b71d65-10eb-4948-a3d8-66b04ab197ff.png?v=1749657790",
   "kind": "jsonld",
   "on_navy": false
+ },
+ "Netherton Foundry": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.netherton-foundry.co.uk/",
+  "source": "https://www.netherton-foundry.co.uk/image/catalog/Banners/NFS Website Banner 2018.png",
+  "kind": "header",
+  "on_navy": false,
+  "override": {
+   "site": "https://www.netherton-foundry.co.uk/"
+  }
  },
  "Nkuku": {
   "checked": "2026-12-11",
@@ -511,6 +877,12 @@
   "kind": "header",
   "on_navy": false
  },
+ "Northern Pasta Co": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.northernpasta.co.uk/",
+  "reason": "no usable logo on the site"
+ },
  "OLPRO": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -527,11 +899,29 @@
   "kind": "header",
   "on_navy": true
  },
+ "Ombar Raw Chocolate": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Organic Kitchen": {
   "checked": "2026-12-11",
   "status": "ok",
   "site": "https://organickitchen.co.uk/",
   "source": "https://organickitchen.co.uk/cdn/shop/files/logov3_175x.png?v=1614376487",
+  "kind": "header",
+  "on_navy": false
+ },
+ "Organico": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "Pachamama": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.pachamama.com/",
+  "source": "https://www.pachamama.com/wp-content/themes/pachamama/images/pachamama-logo.png",
   "kind": "header",
   "on_navy": false
  },
@@ -543,6 +933,11 @@
   "kind": "jsonld",
   "on_navy": false
  },
+ "Peckham Sauce Co": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Peper Harow": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -550,6 +945,11 @@
   "source": "https://www.peperharowengland.com/cdn/shop/files/peper-harow-made-in-england-logo-black_250x@2x.png?v=1653477543",
   "kind": "header",
   "on_navy": false
+ },
+ "PiQi Kefir": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Popcorn Shed": {
   "checked": "2026-12-11",
@@ -566,6 +966,21 @@
   "source": "https://www.primroseherd.co.uk/design/themes/primrose/media/images/primrose-hires.png",
   "kind": "header",
   "on_navy": false
+ },
+ "Proviz": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.provizsports.com/",
+  "reason": "no usable logo on the site"
+ },
+ "RSPB": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.rspb.org.uk/",
+  "reason": "no usable logo on the site",
+  "override": {
+   "site": "https://www.rspb.org.uk/"
+  }
  },
  "Respiin": {
   "checked": "2026-12-11",
@@ -607,6 +1022,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Sam Joseph Chocolate": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Scottish Fine Soaps": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -622,6 +1042,11 @@
   "source": "https://www.seasisters.co.uk/cdn/shop/files/SeaS_Logo_Christmas_Holly.svg?v=1794832693&width=460",
   "kind": "header",
   "on_navy": false
+ },
+ "Seedball": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "Seep": {
   "checked": "2026-12-11",
@@ -703,6 +1128,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Smart Garden": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "So Just Shop": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -735,6 +1165,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Suma Wholefoods": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Swoon London": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -759,6 +1194,11 @@
   "kind": "header",
   "on_navy": false
  },
+ "Tetrim Teas": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "The Cheeky Panda": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -766,6 +1206,11 @@
   "source": "https://uk.cheekypanda.com/cdn/shop/files/cp_logo_mobile.png?v=1754300567&width=400",
   "kind": "header",
   "on_navy": false
+ },
+ "The Cornish Larder": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "The Cornish Seaweed Bath Co.": {
   "checked": "2026-12-11",
@@ -775,12 +1220,59 @@
   "kind": "jsonld",
   "on_navy": false
  },
+ "The Drinks Bakery": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "The Highland Soap Co": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.highlandsoaps.com/",
+  "source": "https://www.highlandsoaps.com/cdn/shop/files/Vector.svg?height=129&v=1765454345",
+  "kind": "header",
+  "on_navy": false
+ },
+ "The Honey Project": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://honey-project.com/",
+  "source": "https://img1.wsimg.com/isteam/ip/static/pwa-app/logo-default.png/:/rs=w:57,h:57,m",
+  "kind": "icon",
+  "on_navy": false
+ },
+ "The Lab Co.": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://lab.co.uk/",
+  "source": "https://images.ctfassets.net/07137soj0xlc/7E3bAZcCNjA3zNGFlcIIMX/a386a2c80505f9944290e105987d8036/Brands_EASports.png",
+  "kind": "header",
+  "on_navy": false
+ },
+ "The Scottish Bee Company": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "The Slow Vinegar Company": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "The Travelling Bee Company": {
   "checked": "2026-12-11",
   "status": "ok",
   "site": "https://travellingbee.co.uk/",
   "source": "https://travellingbee.co.uk/cdn/shop/files/travelling-bee-logo.png?height=225&v=1771295019",
   "kind": "header",
+  "on_navy": false
+ },
+ "The Yorkshire Pasta Company": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.yorkshirepasta.co.uk/",
+  "source": "https://www.yorkshirepasta.co.uk/wp-content/uploads/2023/02/cropped-favicon.jpg",
+  "kind": "icon",
   "on_navy": false
  },
  "Thought": {
@@ -815,6 +1307,14 @@
   "kind": "header",
   "on_navy": false
  },
+ "Trailhead": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://trailhead.salesforce.com/",
+  "source": "https://trailhead.salesforce.com/logo.png",
+  "kind": "jsonld",
+  "on_navy": false
+ },
  "Transform Trade": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -822,6 +1322,12 @@
   "source": "https://images.squarespace-cdn.com/content/v1/62a067e5deea9a028a3eae4b/9b7aca03-acf1-4019-8932-768a26b8d9fb/FullLogo-MintGreen.png?format=1500w",
   "kind": "header",
   "on_navy": false
+ },
+ "True Origin": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.trueorigin.com/",
+  "reason": "no usable logo on the site"
  },
  "Twinings": {
   "checked": "2026-12-11",
@@ -838,6 +1344,11 @@
   "source": "https://www.ullapoolsmokehouse.com/cdn/shop/files/smh_500x.png?v=1742819521",
   "kind": "jsonld",
   "on_navy": false
+ },
+ "Usk Valley Cheese Company": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
  },
  "VENT for Change": {
   "checked": "2026-12-11",
@@ -871,6 +1382,17 @@
   "kind": "header",
   "on_navy": false
  },
+ "Whitakers Chocolates": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "site": "https://www.whitakerschocolates.com/",
+  "reason": "no usable logo on the site"
+ },
+ "Wild": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
  "Zaytoun": {
   "checked": "2026-12-11",
   "status": "ok",
@@ -879,11 +1401,32 @@
   "kind": "header",
   "on_navy": false
  },
+ "d2w - Degradable Plastics": {
+  "checked": "2026-12-11",
+  "status": "none",
+  "reason": "no website found"
+ },
+ "ecoLiving": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.ecoliving.co.uk/",
+  "source": "https://www.ecoliving.co.uk/user/templates/ecoliving-2024-retail/ecoLiving-logo-400.png",
+  "kind": "header",
+  "on_navy": false
+ },
  "falfungi": {
   "checked": "2026-12-11",
   "status": "ok",
   "site": "https://www.falfungi.com/",
   "source": "https://www.falfungi.com/cdn/shop/files/Falfungi_Linear.png?v=1747168433&width=300",
+  "kind": "header",
+  "on_navy": false
+ },
+ "neat.": {
+  "checked": "2026-12-11",
+  "status": "ok",
+  "site": "https://www.neatacoustics.com/",
+  "source": "https://www.neatacoustics.com/cdn/shop/files/neatlogoresized1.png?v=1767007641&width=173",
   "kind": "header",
   "on_navy": false
  }
