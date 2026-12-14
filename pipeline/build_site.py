@@ -513,7 +513,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
 {medal_symbols()}
 <header class="header">
   <nav class="nav" aria-label="Main navigation">
-    <a class="logo" href="{r}index.html"><picture><source type="image/webp" srcset="{r}buybritish-logo-dark-360.webp 2x, {r}buybritish-logo-dark-540.webp 3x"><img src="{r}buybritish-logo-dark-360.png" alt="BuyBritish — Supporting British Brands" class="site-logo" width="180" height="60" fetchpriority="high"></picture></a>
+    <a class="logo" href="{r}index.html"><picture><source type="image/webp" srcset="{r}buybritish-logo-dark-360.webp?v={LOGO_V} 2x, {r}buybritish-logo-dark-540.webp?v={LOGO_V} 3x"><img src="{r}buybritish-logo-dark-360.png?v={LOGO_V}" alt="BuyBritish — Supporting British Brands" class="site-logo" width="180" height="60" fetchpriority="high"></picture></a>
     {search_form(r, "search-header") if header_search else ""}
     <div class="nav-links">
 {links}
@@ -1508,6 +1508,13 @@ JS = r"""(function () {
   // A product photo that fails to load (the shop has deleted it) becomes a
   // tidy "Photo coming soon" tile instead of a broken image and its alt text.
   function photoFailed(img) {
+    // A logo in a <picture> whose WebP version failed: drop the WebP and use the PNG fallback.
+    var pic = img.parentNode && img.parentNode.tagName === 'PICTURE' && img.parentNode;
+    if (pic && pic.querySelector('source')) {
+      Array.prototype.forEach.call(pic.querySelectorAll('source'), function (s) { s.remove(); });
+      img.src = img.getAttribute('src');
+      return;
+    }
     // A resized copy from the image cache failed: try the shop's original photo once.
     var cached = img.src.indexOf('https://wsrv.nl/') === 0 && /[?&]url=([^&]+)/.exec(img.src);
     if (cached) { img.src = decodeURIComponent(cached[1]); return; }
@@ -1518,7 +1525,7 @@ JS = r"""(function () {
     if (e.target.tagName === 'IMG') photoFailed(e.target);
   }, true);
   // Photos that had already failed before this script ran.
-  document.querySelectorAll('.thumb img, .product-image img').forEach(function (img) {
+  document.querySelectorAll('.thumb img, .product-image img, picture img').forEach(function (img) {
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) photoFailed(img);
   });
 
@@ -1865,6 +1872,12 @@ JS = r"""(function () {
 # file changes, so browsers load the new styles and script straight away instead
 # of an old cached copy alongside new pages.
 ASSET_V = hashlib.sha1((CSS + JS).encode("utf-8")).hexdigest()[:10]
+# The header logo files get a version tag from their contents, so a browser or the hosting's
+# cache can never keep serving an old or broken copy (as happened on 11-14 Dec 2026).
+LOGO_V = hashlib.sha1(b"".join((Path(__file__).resolve().parent.parent / f).read_bytes()
+                               for f in ("buybritish-logo-dark-360.webp", "buybritish-logo-dark-540.webp",
+                                         "buybritish-logo-dark-360.png")
+                               if (Path(__file__).resolve().parent.parent / f).exists())).hexdigest()[:8]
 
 
 def main():
