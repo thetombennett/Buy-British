@@ -16,6 +16,13 @@
   // A product photo that fails to load (the shop has deleted it) becomes a
   // tidy "Photo coming soon" tile instead of a broken image and its alt text.
   function photoFailed(img) {
+    // A logo in a <picture> whose WebP version failed: drop the WebP and use the PNG fallback.
+    var pic = img.parentNode && img.parentNode.tagName === 'PICTURE' && img.parentNode;
+    if (pic && pic.querySelector('source')) {
+      Array.prototype.forEach.call(pic.querySelectorAll('source'), function (s) { s.remove(); });
+      img.src = img.getAttribute('src');
+      return;
+    }
     // A resized copy from the image cache failed: try the shop's original photo once.
     var cached = img.src.indexOf('https://wsrv.nl/') === 0 && /[?&]url=([^&]+)/.exec(img.src);
     if (cached) { img.src = decodeURIComponent(cached[1]); return; }
@@ -26,7 +33,7 @@
     if (e.target.tagName === 'IMG') photoFailed(e.target);
   }, true);
   // Photos that had already failed before this script ran.
-  document.querySelectorAll('.thumb img, .product-image img').forEach(function (img) {
+  document.querySelectorAll('.thumb img, .product-image img, picture img').forEach(function (img) {
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) photoFailed(img);
   });
 
