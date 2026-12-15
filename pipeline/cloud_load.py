@@ -129,6 +129,41 @@ END $$;
 """
 
 
+# Website feedback form (contact.html#feedback). Visitors can only ADD feedback with the public
+# key: they can never read, change or delete it. Read it in the Supabase dashboard (Table
+# Editor > feedback). The loader never truncates this table. A flood guard refuses new feedback
+# when more than 30 arrive within 10 minutes, so a spam bot can't fill the database.
+FEEDBACK = r"""
+CREATE TABLE IF NOT EXISTS feedback (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    kind        TEXT NOT NULL CHECK (kind IN ('brand', 'rating', 'site', 'other')),
+    message     TEXT NOT NULL CHECK (char_length(message) BETWEEN 3 AND 2000),
+    email       TEXT CHECK (email IS NULL OR (char_length(email) <= 200 AND email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$')),
+    page        TEXT CHECK (page IS NULL OR char_length(page) <= 300),
+    about       TEXT CHECK (about IS NULL OR char_length(about) <= 300),
+    status      TEXT NOT NULL DEFAULT 'new'
+);
+ALTER TABLE feedback ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can send feedback" ON feedback;
+CREATE POLICY "Anyone can send feedback" ON feedback FOR INSERT TO anon, authenticated WITH CHECK (status = 'new');
+REVOKE ALL ON feedback FROM anon, authenticated;
+GRANT INSERT (kind, message, email, page, about) ON feedback TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION feedback_flood_guard() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF (SELECT count(*) FROM feedback WHERE created_at > now() - interval '10 minutes') >= 30 THEN
+    RAISE EXCEPTION 'Too much feedback right now, please try again later';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION feedback_flood_guard() FROM PUBLIC;
+DROP TRIGGER IF EXISTS feedback_flood_guard ON feedback;
+CREATE TRIGGER feedback_flood_guard BEFORE INSERT ON feedback FOR EACH ROW EXECUTE FUNCTION feedback_flood_guard();
+"""
+
+
 def maker_key(awin_id, feed_brand):
     return f"{awin_id}:{feed_brand}" if "makers" in BRANDS.get(awin_id, {}) else awin_id
 
@@ -197,6 +232,7 @@ def load(db_path, url):
         with conn.cursor() as cur:
             cur.execute(SCHEMA)
             cur.execute(READ_ONLY)
+            cur.execute(FEEDBACK)
         conn.commit()
         with conn.transaction(), conn.cursor() as cur:
             cur.execute("TRUNCATE offer, product, maker, category, shelf, meta")

@@ -533,6 +533,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
       <a href="{r}for-brands.html">For brands and retailers</a>
       <a href="{r}about.html">About us</a>
       <a href="{r}contact.html">Contact us</a>
+      <a href="{r}contact.html#feedback">Feedback</a>
     </nav>
     <p class="footer-social">Follow us: {social_footer()}</p>
     <p class="disclosure">We may earn a small commission when you buy through some of our links. It never affects a medal rating. Brand names and logos belong to their owners.</p>
@@ -817,6 +818,7 @@ def search_page():
   <ul class="grid" id="results"></ul>
   <div class="empty" id="empty" hidden>
     <p>No products match your search and filters.</p>
+    <p>Know a British brand we should list? <a href="contact.html?type=brand#feedback">Suggest it</a>.</p>
     <button type="button" class="btn btn-navy" id="reset">Clear search and filters</button>
   </div>
   <p class="centre"><button type="button" class="btn btn-navy" id="more" hidden>Show more</button></p>
@@ -871,6 +873,7 @@ def product_page(c, related, checked):
         <p>{esc(b["summary"])} <a href="{esc(b["source"])}" rel="noopener" target="_blank">Read their statement</a></p>
         <p><a class="text-link" href="{root}brands/{slug(b["name"])}.html">All products from {esc(b["name"])} ›</a></p>
         <p><a class="text-link" href="{root}for-brands.html#medals">What do medal ratings mean? ›</a></p>
+        <p class="report-link"><a href="{root}contact.html?type=rating&amp;about={quote(b["name"] + " – " + name)}#feedback">Something wrong with this rating? Tell us</a></p>
       </div>
 
       <h2>Where to buy</h2>
@@ -968,7 +971,7 @@ def brand_directory(makers):
   <nav class="az" aria-label="Brands by letter">{jump}</nav>
   <p class="note" id="brand-count" aria-live="polite"></p>
   {"".join(groups)}
-  <p class="empty" id="brand-empty" hidden>No brands match. Try a shorter search, or <a href="search.html">search all products</a>.</p>'''
+  <p class="empty" id="brand-empty" hidden>No brands match. Try a shorter search, or <a href="search.html">search all products</a>. Know a British brand we should list? <a href="contact.html?type=brand#feedback">Suggest it</a>.</p>'''
     return layout("brands.html", "British brands A to Z | BuyBritish",
                   f"{len(makers)} British brands, each with a medal rating. Find a brand and see all its products.",
                   body, "brands.html")
@@ -1173,7 +1176,7 @@ def contact_page():
     <div class="content-card">
       <p class="kicker">Shoppers</p>
       <h2>General enquiries</h2>
-      <p>Questions, feedback, or a British brand you think we should list.</p>
+      <p>Questions, or anything you'd rather email about. For feedback and brand suggestions, the <a href="#feedback">feedback form</a> is quickest.</p>
       <p><a class="btn btn-navy" href="mailto:hello@buybritish.co">hello@buybritish.co</a></p>
     </div>
     <div class="content-card">
@@ -1183,6 +1186,30 @@ def contact_page():
       <p><a class="btn btn-navy" href="mailto:hello@buybritish.co?subject=Brand%20enquiry">Email the team</a></p>
       <p><a class="text-link" href="for-brands.html">How BuyBritish works for brands ›</a></p>
     </div>
+  </section>
+
+  <section class="content-card feedback-card" id="feedback">
+    <p class="kicker">Feedback</p>
+    <h2>Tell us what you think</h2>
+    <p>Suggest a British brand, tell us if a medal rating looks wrong, or let us know how the site could be better. We read everything.</p>
+    <form id="feedback-form" novalidate>
+      <label for="fb-kind">What's it about?</label>
+      <div class="select-wrap"><select id="fb-kind" name="kind">
+        <option value="brand">Suggest a British brand or product</option>
+        <option value="rating">A medal rating looks wrong</option>
+        <option value="site">The website</option>
+        <option value="other">Something else</option>
+      </select></div>
+      <p class="fb-about" id="fb-about-row" hidden>About: <strong id="fb-about"></strong></p>
+      <label for="fb-message">Your message</label>
+      <textarea id="fb-message" name="message" rows="5" maxlength="2000" required></textarea>
+      <label for="fb-email">Your email <span class="opt">(optional, only if you'd like a reply)</span></label>
+      <input type="email" id="fb-email" name="email" maxlength="200" autocomplete="email">
+      <div class="hp" aria-hidden="true"><label for="fb-website">Leave this empty</label><input type="text" id="fb-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <button type="submit" class="btn btn-navy" id="fb-send">Send feedback</button>
+      <p class="fb-status" id="fb-status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="note">We only use your email to reply to you. Feedback is stored securely on servers in London.</p>
   </section>
 
   <section class="content-card socials-card">
@@ -1521,6 +1548,21 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .socials a span{font-size:.85rem;opacity:.8}
 .footer-social{margin:12px 0 0;font-size:.9rem;color:#fff}
 .footer-social a{color:#fff;font-weight:600}
+
+.feedback-card{margin-top:24px;scroll-margin-top:16px}
+#feedback-form{display:flex;flex-direction:column;gap:6px;max-width:640px;margin-top:12px}
+#feedback-form label{font-weight:700;color:var(--navy);margin-top:10px}
+#feedback-form .opt{font-weight:400;color:var(--muted)}
+#feedback-form textarea,#feedback-form input[type=email]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--border);border-radius:14px;background:#fff;color:var(--ink)}
+#feedback-form textarea:focus,#feedback-form input:focus{outline:2px solid var(--navy);outline-offset:1px}
+#feedback-form .btn{align-self:flex-start;margin-top:16px;border:0;font:inherit;font-weight:700;cursor:pointer}
+#feedback-form .btn[disabled]{opacity:.6;cursor:wait}
+.fb-about{margin:8px 0 0;font-size:.92rem}
+.fb-status{margin:8px 0 0;font-weight:600}
+.fb-status.ok{color:#1d7a46}.fb-status.err{color:var(--red,#c8202f)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.report-link{font-size:.85rem;margin-top:4px}
+.report-link a{color:var(--muted)}
 """
 
 
@@ -1778,6 +1820,52 @@ JS = r"""(function () {
       });
     });
     applyB();
+  }
+
+  // Feedback form (contact.html#feedback): sends to the BuyBritish database, which only lets
+  // visitors add feedback. Links can preset the topic: contact.html?type=rating&about=...#feedback
+  var fbForm = document.getElementById('feedback-form');
+  if (fbForm) {
+    var FB_URL = 'https://emnnkcmpyrlfiszhwjsw.supabase.co/rest/v1/feedback';
+    var FB_KEY = 'sb_publishable_EXFik5Db02VRpCshGHCJLg_7_Fou_-g';
+    var params = new URLSearchParams(location.search);
+    var kindSel = document.getElementById('fb-kind'), msg = document.getElementById('fb-message');
+    var email = document.getElementById('fb-email'), status = document.getElementById('fb-status');
+    var send = document.getElementById('fb-send'), about = (params.get('about') || '').slice(0, 300);
+    if (['brand', 'rating', 'site', 'other'].indexOf(params.get('type')) !== -1) kindSel.value = params.get('type');
+    if (about) {
+      document.getElementById('fb-about').textContent = about;
+      document.getElementById('fb-about-row').hidden = false;
+    }
+    var hints = { brand: 'Which brand or product? Where is it made, if you know?',
+                  rating: 'What looks wrong? A link to where the brand says otherwise helps us check.',
+                  site: 'What could be better, or what went wrong?', other: '' };
+    var hint = function () { msg.placeholder = hints[kindSel.value] || ''; };
+    kindSel.addEventListener('change', hint);
+    hint();
+    var say = function (text, ok) { status.textContent = text; status.className = 'fb-status ' + (ok ? 'ok' : 'err'); };
+    fbForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = msg.value.trim(), mail = email.value.trim();
+      if (text.length < 3) { say('Please write a little more.', false); msg.focus(); return; }
+      if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { say('That email address doesn\'t look right.', false); email.focus(); return; }
+      if (document.getElementById('fb-website').value) { say('Thank you, your feedback has been sent.', true); fbForm.reset(); return; }
+      send.disabled = true;
+      say('Sending…', true);
+      fetch(FB_URL, {
+        method: 'POST',
+        headers: { apikey: FB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ kind: kindSel.value, message: text, email: mail || null,
+                               page: (document.referrer || '').replace(/^https?:\/\/[^/]+/, '').slice(0, 300) || null,
+                               about: about || null })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        say('Thank you, your feedback has been sent.', true);
+        msg.value = '';
+      }).catch(function () {
+        say('Sorry, that didn\'t send. Please try again, or email hello@buybritish.co.', false);
+      }).then(function () { send.disabled = false; });
+    });
   }
 
   // Search page.
