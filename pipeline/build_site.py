@@ -534,6 +534,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
       <a href="{r}about.html">About us</a>
       <a href="{r}contact.html">Contact us</a>
     </nav>
+    <p class="footer-social">Follow us: {social_footer()}</p>
     <p class="disclosure">We may earn a small commission when you buy through some of our links. It never affects a medal rating. Brand names and logos belong to their owners.</p>
     <p class="copy">© 2026 BuyBritish</p>
   </div>
@@ -1147,6 +1148,22 @@ def about_page():
                   body, "about.html")
 
 
+# BuyBritish social accounts (checked 15 Dec 2026). Shown on the Contact page and in every footer.
+SOCIALS = [("Instagram", "@buybritishco", "https://www.instagram.com/buybritishco/"),
+           ("TikTok", "@buybritishco", "https://www.tiktok.com/@buybritishco"),
+           ("YouTube", "@BuyBritishCo", "https://www.youtube.com/@BuyBritishCo"),
+           ("X", "@BuyBritishCo", "https://x.com/BuyBritishCo")]
+
+
+def social_list():
+    return "\n".join(f'      <li><a href="{u}" rel="me noopener" target="_blank"><strong>{n}</strong><span>{h}</span></a></li>'
+                     for n, h, u in SOCIALS)
+
+
+def social_footer():
+    return " · ".join(f'<a href="{u}" rel="me noopener" target="_blank">{n}</a>' for n, _, u in SOCIALS)
+
+
 def contact_page():
     body = '''  <p class="kicker">Get in touch</p>
   <h1>Contact us</h1>
@@ -1166,6 +1183,15 @@ def contact_page():
       <p><a class="btn btn-navy" href="mailto:hello@buybritish.co?subject=Brand%20enquiry">Email the team</a></p>
       <p><a class="text-link" href="for-brands.html">How BuyBritish works for brands ›</a></p>
     </div>
+  </section>
+
+  <section class="content-card socials-card">
+    <p class="kicker">Follow us</p>
+    <h2>BuyBritish on social media</h2>
+    <p>Short videos about finding British-made products, new brands on the site, and why buying British matters.</p>
+    <ul class="socials">
+''' + social_list() + '''
+    </ul>
   </section>'''
     return layout("contact.html", "Contact us | BuyBritish", "Get in touch with BuyBritish.", body, "contact.html")
 
@@ -1487,6 +1513,14 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .brand-list{grid-template-columns:1fr}
 .az a,.az span{min-width:30px;height:32px}
 }
+
+.socials-card{margin-top:24px}
+.socials{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.socials a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:var(--tile);color:var(--navy);text-decoration:none;border:1px solid var(--border)}
+.socials a:hover{background:var(--navy);color:#fff}
+.socials a span{font-size:.85rem;opacity:.8}
+.footer-social{margin:12px 0 0;font-size:.9rem;color:#fff}
+.footer-social a{color:#fff;font-weight:600}
 """
 
 
