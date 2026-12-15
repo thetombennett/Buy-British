@@ -254,6 +254,52 @@
     applyB();
   }
 
+  // Feedback form (contact.html#feedback): sends to the BuyBritish database, which only lets
+  // visitors add feedback. Links can preset the topic: contact.html?type=rating&about=...#feedback
+  var fbForm = document.getElementById('feedback-form');
+  if (fbForm) {
+    var FB_URL = 'https://emnnkcmpyrlfiszhwjsw.supabase.co/rest/v1/feedback';
+    var FB_KEY = 'sb_publishable_EXFik5Db02VRpCshGHCJLg_7_Fou_-g';
+    var params = new URLSearchParams(location.search);
+    var kindSel = document.getElementById('fb-kind'), msg = document.getElementById('fb-message');
+    var email = document.getElementById('fb-email'), status = document.getElementById('fb-status');
+    var send = document.getElementById('fb-send'), about = (params.get('about') || '').slice(0, 300);
+    if (['brand', 'rating', 'site', 'other'].indexOf(params.get('type')) !== -1) kindSel.value = params.get('type');
+    if (about) {
+      document.getElementById('fb-about').textContent = about;
+      document.getElementById('fb-about-row').hidden = false;
+    }
+    var hints = { brand: 'Which brand or product? Where is it made, if you know?',
+                  rating: 'What looks wrong? A link to where the brand says otherwise helps us check.',
+                  site: 'What could be better, or what went wrong?', other: '' };
+    var hint = function () { msg.placeholder = hints[kindSel.value] || ''; };
+    kindSel.addEventListener('change', hint);
+    hint();
+    var say = function (text, ok) { status.textContent = text; status.className = 'fb-status ' + (ok ? 'ok' : 'err'); };
+    fbForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = msg.value.trim(), mail = email.value.trim();
+      if (text.length < 3) { say('Please write a little more.', false); msg.focus(); return; }
+      if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { say('That email address doesn\'t look right.', false); email.focus(); return; }
+      if (document.getElementById('fb-website').value) { say('Thank you, your feedback has been sent.', true); fbForm.reset(); return; }
+      send.disabled = true;
+      say('Sending…', true);
+      fetch(FB_URL, {
+        method: 'POST',
+        headers: { apikey: FB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ kind: kindSel.value, message: text, email: mail || null,
+                               page: (document.referrer || '').replace(/^https?:\/\/[^/]+/, '').slice(0, 300) || null,
+                               about: about || null })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        say('Thank you, your feedback has been sent.', true);
+        msg.value = '';
+      }).catch(function () {
+        say('Sorry, that didn\'t send. Please try again, or email hello@buybritish.co.', false);
+      }).then(function () { send.disabled = false; });
+    });
+  }
+
   // Search page.
   if (!list) return;
   var form = document.getElementById('search-form'), input = form.querySelector('input');

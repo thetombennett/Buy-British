@@ -322,3 +322,18 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .socials a span{font-size:.85rem;opacity:.8}
 .footer-social{margin:12px 0 0;font-size:.9rem;color:#fff}
 .footer-social a{color:#fff;font-weight:600}
+
+.feedback-card{margin-top:24px;scroll-margin-top:16px}
+#feedback-form{display:flex;flex-direction:column;gap:6px;max-width:640px;margin-top:12px}
+#feedback-form label{font-weight:700;color:var(--navy);margin-top:10px}
+#feedback-form .opt{font-weight:400;color:var(--muted)}
+#feedback-form textarea,#feedback-form input[type=email]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--border);border-radius:14px;background:#fff;color:var(--ink)}
+#feedback-form textarea:focus,#feedback-form input:focus{outline:2px solid var(--navy);outline-offset:1px}
+#feedback-form .btn{align-self:flex-start;margin-top:16px;border:0;font:inherit;font-weight:700;cursor:pointer}
+#feedback-form .btn[disabled]{opacity:.6;cursor:wait}
+.fb-about{margin:8px 0 0;font-size:.92rem}
+.fb-status{margin:8px 0 0;font-weight:600}
+.fb-status.ok{color:#1d7a46}.fb-status.err{color:var(--red,#c8202f)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.report-link{font-size:.85rem;margin-top:4px}
+.report-link a{color:var(--muted)}

@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-15 14:21 UTC. Prices checked 2026-12-15 14:21 UTC.
+Run at 2026-12-15 14:27 UTC. Prices checked 2026-12-15 14:26 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -13,7 +13,7 @@ Run at 2026-12-15 14:21 UTC. Prices checked 2026-12-15 14:21 UTC.
 | Farmfetch | 75682 | 2,584 | 1,686 | 1,769 | rated |
 | Hudson Shoes UK | 125558 | 451 | 252 | 451 | rated |
 | Lakeland Fashion | 26373 | 5,510 | 2,465 | 5,323 | rated |
-| Lyle & Scott UK | 24469 | 16,377 | 13,944 | 16,377 | rated |
+| Lyle & Scott UK | 24469 | 16,377 | 13,914 | 16,377 | rated |
 | OLPRO | 11300 | 284 | 219 | 284 | rated |
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
 | Proviz | 5010 | 867 | 684 | 867 | rated |
@@ -23,7 +23,7 @@ Run at 2026-12-15 14:21 UTC. Prices checked 2026-12-15 14:21 UTC.
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
 | The Cornish Seaweed Bath Company | 118257 | 119 | 107 | 101 | rated |
-| The Great British Yarn Company | 114768 | 2,838 | 1,885 | 2,833 | rated |
+| The Great British Yarn Company | 114768 | 2,838 | 2,201 | 2,833 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
 | Twinings Teashop | 3578 | 596 | 574 | 535 | rated |
 | Wave SUPs | 36890 | 136 | 100 | 136 | rated |
