@@ -314,3 +314,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .brand-list{grid-template-columns:1fr}
 .az a,.az span{min-width:30px;height:32px}
 }
+
+.socials-card{margin-top:24px}
+.socials{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.socials a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:var(--tile);color:var(--navy);text-decoration:none;border:1px solid var(--border)}
+.socials a:hover{background:var(--navy);color:#fff}
+.socials a span{font-size:.85rem;opacity:.8}
+.footer-social{margin:12px 0 0;font-size:.9rem;color:#fff}
+.footer-social a{color:#fff;font-weight:600}
