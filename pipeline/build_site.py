@@ -508,6 +508,8 @@ def layout(file, title, description, body, current, root="", header_search=True)
   <link rel="preconnect" href="https://wsrv.nl">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}site.css?v={ASSET_V}">
+  <!-- Cloudflare Web Analytics: cookie-free visit counts -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "baa12abd27ff42b4baea81982227c0eb"}}'></script>
 </head>
 <body>
 {medal_symbols()}
