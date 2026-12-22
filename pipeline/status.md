@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-22 18:52 UTC. Prices checked 2026-12-22 18:51 UTC.
+Run at 2026-12-22 18:57 UTC. Prices checked 2026-12-22 18:56 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -9,11 +9,13 @@ Run at 2026-12-22 18:52 UTC. Prices checked 2026-12-22 18:51 UTC.
 | British Made Gifts | 129207 | 1,492 | 1 | 1,256 | rated |
 | Cadbury Gifts Direct | 736 | 1,385 | 1,385 | 0 | checked, not listed |
 | Cornish Sea Salt | 112254 | 42 | 36 | 38 | rated |
+| Denbies | direct:denbies | 27 | 27 | 0 | rated |
 | Ethical Superstore | 3651 | 6,663 | 6,663 | 4,102 | rated |
 | Farmfetch | 75682 | 2,566 | 1,291 | 1,767 | rated |
 | Hudson Shoes UK | 125558 | 410 | 277 | 410 | rated |
 | Lakeland Fashion | 26373 | 5,523 | 2,459 | 5,336 | rated |
 | Lyle & Scott UK | 24469 | 16,371 | 13,811 | 16,371 | rated |
+| Mous | direct:mous | 661 | 624 | 661 | rated |
 | Nothing | direct:nothing | 32 | 21 | 32 | rated |
 | OLPRO | 11300 | 283 | 215 | 283 | rated |
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
