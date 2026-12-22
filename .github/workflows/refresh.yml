@@ -39,7 +39,9 @@ jobs:
           python fetch_feeds.py --force
 
       - name: Build database
-        run: python import.py 'feeds/*.csv' buybritish.db --no-direct
+        # Also reads the brand-direct shops in brands.py (Mous, Nothing); a shop
+        # that can't be read is skipped and the rest of the refresh carries on.
+        run: python import.py 'feeds/*.csv' buybritish.db
 
       - name: Collect brand logos (logos/)
         continue-on-error: true   # a logo problem never stops the refresh
@@ -52,7 +54,6 @@ jobs:
       - name: Rebuild website
         run: |
           python build_site.py --db buybritish.db --out ..
-          rm -f ../tech.html
 
       - name: Publish website
         run: |

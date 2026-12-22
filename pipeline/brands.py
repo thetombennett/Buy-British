@@ -699,7 +699,44 @@ BRANDS = {
         "direct": True,
         "only_brands": None,
         "exclude": None,
-        "shop": {"platform": "shopify", "url": "https://uk.mous.co", "category": "Electronics"},
+        # Only cases for the latest phones, plus backpacks and luggage (Dec 2026).
+        # Accessories, bundles and cases for older phones are left out.
+        "shop": {"platform": "shopify", "url": "https://uk.mous.co", "category": "Electronics",
+                 "product_types": ["Case", "Backpacks", "Luggage"],
+                 "options": {"Case": ["iPhone Duo", "iPhone 18 Pro Max", "iPhone 18 Pro",
+                                      "Galaxy S26", "Galaxy S26 Ultra", "Galaxy S26 Plus",
+                                      "Pixel 11 Pro XL", "Pixel 11 Pro", "Pixel 11 Pro Fold", "Pixel 11"]},
+                 "title_exclude": r"bundle|packed set",
+                 "categories": {"Backpacks": "Bags", "Luggage": "Bags"}},
+    },
+    "direct:nothing": {
+        "name": "Nothing",
+        "tier": "silver",
+        "status": "claimed",
+        # London-headquartered UK company (Nothing Technology Limited). Phones are
+        # made in India (Chennai) and earlier in China, so Silver. CMF by Nothing is
+        # being spun out as a majority Indian-owned company (announced Sept 2026);
+        # revisit CMF products once that completes.
+        "reason": "British brand, made abroad",
+        "origin": "British brand",
+        "summary": "A London-based consumer tech company making phones, earbuds and headphones. "
+                   "Its phones are designed in London and made in India.",
+        "source": "https://en.wikipedia.org/wiki/Nothing_(company)",
+        "facts": [("Based in", "London"), ("Makes in", "India and China")],
+        "direct": True,
+        "only_brands": None,
+        "exclude": None,
+        # Nothing has switched off Shopify's /products.json, so read its sitemap and
+        # each product page's schema.org data. Devices only: no accessories,
+        # merchandise or third-party (Teenage Engineering) items.
+        "shop": {"platform": "jsonld", "url": "https://nothing.tech", "category": "Electronics",
+                 "sitemap": "https://nothing.tech/sitemap/products/1.xml",
+                 "include": r"^(phone|ear|headphone|cmf)-",
+                 "exclude": r"cushion|power-|cover-and|ear-tips|case-screen|cable|teenage",
+                 "types": [(r"^phone-", "Phones"),
+                           (r"speaker", "Speakers"),
+                           (r"watch", "Smartwatches"),
+                           (r"^(ear|headphone|cmf-buds|cmf-headphone|cmf-neckband|cmf-clip)", "Headphones & earbuds")]},
     },
     "direct:denbies": {
         "name": "Denbies",

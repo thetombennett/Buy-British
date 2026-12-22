@@ -79,7 +79,7 @@ PAGES = OrderedDict([
         "sections": [
             ("Wallets & purses", r"wallets & money clips|\|.*(wallet|purse|card holder)"),
             ("Backpacks", r"backpack"),
-            ("Holdalls & travel bags", r"duffel|holdall|weekend"),
+            ("Holdalls & travel bags", r"duffel|holdall|weekend|^bags > luggage|\|.*suitcase"),
             ("Messenger & work bags", r"messenger|briefcase|reporter|laptop"),
             ("Wash bags", r"toiletry|washbag|wash bag"),
             ("Bum bags", r"bum bag"),
@@ -211,9 +211,12 @@ PAGES["kids"] = {
 PAGES["tech"] = {
     "file": "tech.html",
     "title": "Tech & accessories",
-    "intro": "Phone cases and tech accessories from British brands.",
+    "intro": "Phones, earbuds, phone cases and tech accessories from British brands.",
     "cover": "Phone cases",
     "sections": [
+        ("Phones", r"> phones \|"),
+        ("Headphones & earbuds", r"> headphones & earbuds \|"),
+        ("Speakers & watches", r"> (speakers|smartwatches) \|"),
         ("Case add-ons", r"add-on|kickstand|lanyard|strap|grip"),
         ("Phone cases", r"\bcases?\b"),
         ("Screen protection", r"screen|protector|tempered glass"),
@@ -293,7 +296,7 @@ PAGE_FOR_MERCHANT = {"101517": ["health-beauty"], "26373": ["bags", "clothing"],
                      "5010": ["clothing", "outdoors"], "114768": ["crafts"], "75682": ["food"],
                      "24469": ["bags", "clothing"], "125558": ["clothing"],
                      "123482": ["bags"], "28863": ["food"], "3578": ["food"],
-                     "direct:mous": ["tech"],
+                     "direct:mous": ["tech"], "direct:nothing": ["tech"],
                      # Multi-brand retailers can place each maker separately, keyed "<id>:<feed brand>".
                      "3651:Kite Clothing": ["clothing"],
                      # Moved with the sub-categories (9 Dec 2026): cast-iron pans to Home, firehose
@@ -306,7 +309,8 @@ PAGE_FOR_MERCHANT = {"101517": ["health-beauty"], "26373": ["bags", "clothing"],
 CATEGORY_PAGES = {"3651": {"Beauty, Health & Wellbeing": ["health-beauty"], "Groceries & Everyday": ["food"],
                            "Cleaning & Household": ["home"], "Home & Garden": ["home"], "Pets": ["home"],
                            "Christmas Gifts": ["home"], "Fashion": ["clothing", "bags"],
-                           "Baby, Child & Toys": ["kids", "clothing"]}}
+                           "Baby, Child & Toys": ["kids", "clothing"]},
+                  "direct:mous": {"Electronics": ["tech"], "Bags": ["bags"]}}
 
 # Home page rails: (page, section, how many). Picks are spread evenly through
 # each section, so they change as stock changes but not on every run.
