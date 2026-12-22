@@ -108,6 +108,14 @@ def shop_currency(shop_url, rp, handle):
         m = re.search(pattern, page)
         if m:
             return m.group(1)
+    # Some shops show visitors from abroad a location picker in place of the
+    # product page. A Shopify shop's cart always states its currency.
+    try:
+        currency = json.loads(fetch(f"{shop_url}/cart.js")).get("currency")
+        if isinstance(currency, str) and re.fullmatch(r"[A-Z]{3}", currency):
+            return currency
+    except (ShopError, json.JSONDecodeError, AttributeError):
+        pass
     return None
 
 
