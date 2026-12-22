@@ -877,6 +877,12 @@
   "site": "https://www.northernpasta.co.uk/",
   "reason": "no usable logo on the site"
  },
+ "Nothing": {
+  "checked": "2026-12-22",
+  "status": "none",
+  "site": "https://www.nothing.com/",
+  "reason": "no usable logo on the site"
+ },
  "OLPRO": {
   "checked": "2026-12-11",
   "status": "ok",
