@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-24 11:56 UTC. Prices checked 2026-12-24 11:55 UTC.
+Run at 2026-12-25 11:48 UTC. Prices checked 2026-12-25 11:46 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -10,25 +10,25 @@ Run at 2026-12-24 11:56 UTC. Prices checked 2026-12-24 11:55 UTC.
 | Cadbury Gifts Direct | 736 | 1,385 | 1,385 | 0 | checked, not listed |
 | Cornish Sea Salt | 112254 | 42 | 36 | 38 | rated |
 | Denbies | direct:denbies | 27 | 27 | 0 | rated |
-| Ethical Superstore | 3651 | 6,692 | 6,692 | 4,122 | rated |
-| Farmfetch | 75682 | 2,567 | 1,296 | 1,768 | rated |
+| Ethical Superstore | 3651 | 6,690 | 6,690 | 4,121 | rated |
+| Farmfetch | 75682 | 2,567 | 1,298 | 1,768 | rated |
 | Hudson Shoes UK | 125558 | 410 | 280 | 410 | rated |
-| Lakeland Fashion | 26373 | 5,523 | 2,486 | 5,336 | rated |
-| Lyle & Scott UK | 24469 | 16,371 | 13,805 | 16,371 | rated |
-| Mous | direct:mous | 661 | 624 | 661 | rated |
+| Lakeland Fashion | 26373 | 5,521 | 2,486 | 5,334 | rated |
+| Lyle & Scott UK | 24469 | 16,371 | 13,802 | 16,371 | rated |
+| Mous | direct:mous | 661 | 625 | 661 | rated |
 | Nothing | direct:nothing | 32 | 21 | 32 | rated |
-| OLPRO | 11300 | 283 | 216 | 283 | rated |
+| OLPRO | 11300 | 283 | 215 | 283 | rated |
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
-| Proviz | 5010 | 864 | 702 | 864 | rated |
-| Ribble Cycles | 5923 | 722 | 701 | 371 | rated |
-| Rounton Coffee | 28863 | 576 | 174 | 284 | rated |
-| Scottish Fine Soaps UK | 101517 | 266 | 223 | 259 | rated |
+| Proviz | 5010 | 864 | 706 | 864 | rated |
+| Ribble Cycles | 5923 | 721 | 700 | 371 | rated |
+| Rounton Coffee | 28863 | 576 | 173 | 284 | rated |
+| Scottish Fine Soaps UK | 101517 | 267 | 223 | 260 | rated |
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
-| The Cornish Seaweed Bath Company | 118257 | 119 | 107 | 101 | rated |
-| The Great British Yarn Company | 114768 | 2,910 | 2,034 | 2,905 | rated |
+| The Cornish Seaweed Bath Company | 118257 | 120 | 108 | 101 | rated |
+| The Great British Yarn Company | 114768 | 3,045 | 2,002 | 3,040 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
-| Twinings Teashop | 3578 | 593 | 577 | 533 | rated |
+| Twinings Teashop | 3578 | 592 | 576 | 532 | rated |
 | Wave SUPs | 36890 | 136 | 96 | 136 | rated |
 
 ## Ethical Superstore (3651): 208 brands not yet rated, 478 offers
@@ -43,8 +43,8 @@ New Forest Shortbread (80), Biggar Spirits (58), Exmoor Caviar (44), Pattingham 
 
 The Great British Yarn Company (5)
 
-## Brand logos: 119 collected
+## Brand logos: 120 collected
 
-**New today, check they are the right brand:** none
+**New today, check they are the right brand:** All Riot
 
-No logo found yet: A Slice of Green, All Riot, Alter/native By Suma, Annie's Herb Kitchen, BOHNS Rubs & Seasonings, Balmonds, Beauty Kitchen, Belvoir, Bio-D, Blasus Welshcakes, Brock & Morten, Caerwent Craft Chocolate, Cafédirect, Cartwright & Butler, Chococo, Chocolat Chocolat, Cocoa Loco, Cote Hill Cheese, Crwst, Cygnet Yarns, Dock & Bay, Douglas Willis Butchers, Doves Farm, Dragonfly Tea, Eat Real, Ecoleaf, Elvis & Kresse, English Tea Shop, FLO, Faith In Nature, Feltham's Farm, Fish 4 Ever, Freee by Doves Farm, Frugi, Green People, Hayfield, Hip Pop, Hudson, Island Bakery Organics, Isle of Mull Seaweed, John Howe Turkeys, Just Wholefoods, LIGA, Lazy Scientist, Lily & Me, Lyle & Scott, Meat Fish Cheese, Meridian Foods, Montezumas Chocolates, Mous, Mudd & Water, Natural Collection Select, Netherton Foundry, Northern Pasta Co, Nothing, Ombar Raw Chocolate, Organico, Pachamama, Peckham Sauce Co, PiQi Kefir, Proviz, RSPB, Sam Joseph Chocolate, Seedball, Smart Garden, Suma Wholefoods, Tetrim Teas, The Cornish Larder, The Drinks Bakery, The Honey Project, The Lab Co., The Scottish Bee Company, The Slow Vinegar Company, Trailhead, True Origin, Usk Valley Cheese Company, Whitakers Chocolates, Wild, d2w - Degradable Plastics, ecoLiving, neat.
+No logo found yet: A Slice of Green, Alter/native By Suma, Annie's Herb Kitchen, BOHNS Rubs & Seasonings, Balmonds, Beauty Kitchen, Belvoir, Bio-D, Blasus Welshcakes, Brock & Morten, Caerwent Craft Chocolate, Cafédirect, Cartwright & Butler, Chococo, Chocolat Chocolat, Cocoa Loco, Cote Hill Cheese, Crwst, Cygnet Yarns, Dock & Bay, Douglas Willis Butchers, Doves Farm, Dragonfly Tea, Eat Real, Ecoleaf, Elvis & Kresse, English Tea Shop, FLO, Faith In Nature, Feltham's Farm, Fish 4 Ever, Freee by Doves Farm, Frugi, Green People, Hayfield, Hip Pop, Hudson, Island Bakery Organics, Isle of Mull Seaweed, John Howe Turkeys, Just Wholefoods, LIGA, Lazy Scientist, Lily & Me, Lyle & Scott, Meat Fish Cheese, Meridian Foods, Montezumas Chocolates, Mous, Mudd & Water, Natural Collection Select, Netherton Foundry, Northern Pasta Co, Nothing, Ombar Raw Chocolate, Organico, Pachamama, Peckham Sauce Co, PiQi Kefir, Proviz, RSPB, Sam Joseph Chocolate, Seedball, Smart Garden, Suma Wholefoods, Tetrim Teas, The Cornish Larder, The Drinks Bakery, The Honey Project, The Lab Co., The Scottish Bee Company, The Slow Vinegar Company, Trailhead, True Origin, Usk Valley Cheese Company, Whitakers Chocolates, Wild, d2w - Degradable Plastics, ecoLiving, neat.

@@ -1,6 +1,6 @@
 {
  "A Slice of Green": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -13,12 +13,15 @@
   "on_navy": false
  },
  "All Riot": {
-  "checked": "2026-12-11",
-  "status": "none",
-  "reason": "no website found"
+  "checked": "2026-12-25",
+  "status": "ok",
+  "site": "https://allriot.com/",
+  "source": "https://allriot.com/wp-content/uploads/2025/07/cropped-allriot-political-t-shirts-logo-1.png",
+  "kind": "header",
+  "on_navy": false
  },
  "Alter/native By Suma": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -31,7 +34,7 @@
   "on_navy": false
  },
  "Annie's Herb Kitchen": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -44,18 +47,18 @@
   "on_navy": false
  },
  "BOHNS Rubs & Seasonings": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Balmonds": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
-  "site": "https://balmonds.com/?shpxid=a8035543-ee52-41a1-bea3-fb7562e5949a",
+  "site": "https://balmonds.com/?shpxid=3f437faa-3422-4ca1-9a14-f9e9f00060a8",
   "reason": "no usable logo on the site"
  },
  "Beauty Kitchen": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -63,7 +66,7 @@
   }
  },
  "Belvoir": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.belvoirdrinks.com/",
   "reason": "ConnectTimeout",
@@ -88,7 +91,7 @@
   "on_navy": false
  },
  "Bio-D": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -101,7 +104,7 @@
   "on_navy": false
  },
  "Blasus Welshcakes": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -154,7 +157,7 @@
   "on_navy": true
  },
  "Brock & Morten": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -167,13 +170,13 @@
   "on_navy": true
  },
  "Caerwent Craft Chocolate": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.caerwentcraftchocolate.co.uk/",
   "reason": "no usable logo on the site"
  },
  "Caf\u00e9direct": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -194,7 +197,7 @@
   "on_navy": false
  },
  "Cartwright & Butler": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -207,13 +210,13 @@
   "on_navy": false
  },
  "Chococo": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.chococo.co.uk/",
   "reason": "no usable logo on the site"
  },
  "Chocolat Chocolat": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -242,7 +245,7 @@
   "on_navy": false
  },
  "Cocoa Loco": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.cocoaloco.com/",
   "reason": "no usable logo on the site"
@@ -272,17 +275,17 @@
   "on_navy": false
  },
  "Cote Hill Cheese": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Crwst": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Cygnet Yarns": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -311,7 +314,7 @@
   "on_navy": false
  },
  "Dock & Bay": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -319,17 +322,17 @@
   }
  },
  "Douglas Willis Butchers": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Doves Farm": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Dragonfly Tea": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.dragonflyteas.com/",
   "reason": "SSLError",
@@ -346,7 +349,7 @@
   "on_navy": false
  },
  "Eat Real": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://eatrealsnacks.com/",
   "reason": "no usable logo on the site"
@@ -368,17 +371,17 @@
   "on_navy": false
  },
  "Ecoleaf": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Elvis & Kresse": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "English Tea Shop": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -402,7 +405,7 @@
   "on_navy": false
  },
  "FLO": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -410,7 +413,7 @@
   }
  },
  "Faith In Nature": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.faithinnature.co.uk/",
   "reason": "no usable logo on the site"
@@ -432,7 +435,7 @@
   "on_navy": false
  },
  "Feltham's Farm": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -440,7 +443,7 @@
   }
  },
  "Fish 4 Ever": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -461,7 +464,7 @@
   "on_navy": true
  },
  "Freee by Doves Farm": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -474,7 +477,7 @@
   "on_navy": false
  },
  "Frugi": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.frugi.co.uk/",
   "reason": "no usable logo on the site"
@@ -536,7 +539,7 @@
   "on_navy": false
  },
  "Green People": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.greenpeople.co.uk/",
   "reason": "no usable logo on the site"
@@ -550,12 +553,12 @@
   "on_navy": false
  },
  "Hayfield": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Hip Pop": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -568,7 +571,7 @@
   "on_navy": false
  },
  "Hudson": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://hudsonshoes.com/",
   "reason": "no usable logo on the site"
@@ -582,12 +585,12 @@
   "on_navy": false
  },
  "Island Bakery Organics": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Isle of Mull Seaweed": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -600,12 +603,12 @@
   "on_navy": false
  },
  "John Howe Turkeys": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Just Wholefoods": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.justwholefoods.co.uk/",
   "reason": "no usable logo on the site"
@@ -635,7 +638,7 @@
   "on_navy": false
  },
  "LIGA": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -675,12 +678,12 @@
   }
  },
  "Lazy Scientist": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Lily & Me": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -712,7 +715,7 @@
   "on_navy": false
  },
  "Lyle & Scott": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -733,13 +736,13 @@
   "on_navy": false
  },
  "Meat Fish Cheese": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://meatfishcheese.com/",
   "reason": "no usable logo on the site"
  },
  "Meridian Foods": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://meridian-foods.com/",
   "reason": "no usable logo on the site"
@@ -753,7 +756,7 @@
   "on_navy": false
  },
  "Montezumas Chocolates": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -782,7 +785,7 @@
   "on_navy": false
  },
  "Mous": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -798,7 +801,7 @@
   "on_navy": false
  },
  "Mudd & Water": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -835,7 +838,7 @@
   "on_navy": false
  },
  "Natural Collection Select": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -848,7 +851,7 @@
   "on_navy": false
  },
  "Netherton Foundry": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -872,7 +875,7 @@
   "on_navy": false
  },
  "Northern Pasta Co": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.northernpasta.co.uk/",
   "reason": "no usable logo on the site"
@@ -900,7 +903,7 @@
   "on_navy": true
  },
  "Ombar Raw Chocolate": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -913,12 +916,12 @@
   "on_navy": false
  },
  "Organico": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "Pachamama": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -934,7 +937,7 @@
   "on_navy": false
  },
  "Peckham Sauce Co": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -947,7 +950,7 @@
   "on_navy": false
  },
  "PiQi Kefir": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -968,13 +971,13 @@
   "on_navy": false
  },
  "Proviz": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.provizsports.com/",
   "reason": "no usable logo on the site"
  },
  "RSPB": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.rspb.org.uk/",
   "reason": "no usable logo on the site",
@@ -1023,7 +1026,7 @@
   "on_navy": false
  },
  "Sam Joseph Chocolate": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1044,7 +1047,7 @@
   "on_navy": false
  },
  "Seedball": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1129,7 +1132,7 @@
   "on_navy": false
  },
  "Smart Garden": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1166,7 +1169,7 @@
   "on_navy": false
  },
  "Suma Wholefoods": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1195,7 +1198,7 @@
   "on_navy": false
  },
  "Tetrim Teas": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1208,7 +1211,7 @@
   "on_navy": false
  },
  "The Cornish Larder": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1221,7 +1224,7 @@
   "on_navy": false
  },
  "The Drinks Bakery": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1234,7 +1237,7 @@
   "on_navy": false
  },
  "The Honey Project": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -1242,7 +1245,7 @@
   }
  },
  "The Lab Co.": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -1250,12 +1253,12 @@
   }
  },
  "The Scottish Bee Company": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "The Slow Vinegar Company": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1308,7 +1311,7 @@
   "on_navy": false
  },
  "Trailhead": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -1324,7 +1327,7 @@
   "on_navy": false
  },
  "True Origin": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.trueorigin.com/",
   "reason": "no usable logo on the site"
@@ -1346,7 +1349,7 @@
   "on_navy": false
  },
  "Usk Valley Cheese Company": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1383,13 +1386,13 @@
   "on_navy": false
  },
  "Whitakers Chocolates": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "site": "https://www.whitakerschocolates.com/",
   "reason": "no usable logo on the site"
  },
  "Wild": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
@@ -1402,12 +1405,12 @@
   "on_navy": false
  },
  "d2w - Degradable Plastics": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "none",
   "reason": "no website found"
  },
  "ecoLiving": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
@@ -1423,7 +1426,7 @@
   "on_navy": false
  },
  "neat.": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-25",
   "status": "skipped",
   "override": {
    "skip": true,
