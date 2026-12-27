@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-26 11:16 UTC. Prices checked 2026-12-26 11:15 UTC.
+Run at 2026-12-27 11:26 UTC. Prices checked 2026-12-27 11:25 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -10,23 +10,23 @@ Run at 2026-12-26 11:16 UTC. Prices checked 2026-12-26 11:15 UTC.
 | Cadbury Gifts Direct | 736 | 1,385 | 1,385 | 0 | checked, not listed |
 | Cornish Sea Salt | 112254 | 42 | 36 | 38 | rated |
 | Denbies | direct:denbies | 27 | 27 | 0 | rated |
-| Ethical Superstore | 3651 | 6,682 | 6,682 | 4,117 | rated |
+| Ethical Superstore | 3651 | 6,678 | 6,678 | 4,114 | rated |
 | Farmfetch | 75682 | 2,561 | 1,898 | 1,768 | rated |
 | Hudson Shoes UK | 125558 | 410 | 280 | 410 | rated |
-| Lakeland Fashion | 26373 | 5,520 | 2,484 | 5,333 | rated |
-| Lyle & Scott UK | 24469 | 16,371 | 13,800 | 16,371 | rated |
+| Lakeland Fashion | 26373 | 5,520 | 2,473 | 5,333 | rated |
+| Lyle & Scott UK | 24469 | 16,371 | 13,796 | 16,371 | rated |
 | Mous | direct:mous | 661 | 625 | 661 | rated |
 | Nothing | direct:nothing | 32 | 21 | 32 | rated |
-| OLPRO | 11300 | 283 | 214 | 283 | rated |
+| OLPRO | 11300 | 283 | 213 | 283 | rated |
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
-| Proviz | 5010 | 864 | 695 | 864 | rated |
+| Proviz | 5010 | 864 | 681 | 864 | rated |
 | Ribble Cycles | 5923 | 720 | 699 | 370 | rated |
-| Rounton Coffee | 28863 | 576 | 171 | 284 | rated |
-| Scottish Fine Soaps UK | 101517 | 267 | 223 | 260 | rated |
+| Rounton Coffee | 28863 | 576 | 169 | 284 | rated |
+| Scottish Fine Soaps UK | 101517 | 267 | 220 | 260 | rated |
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
 | The Cornish Seaweed Bath Company | 118257 | 120 | 108 | 101 | rated |
-| The Great British Yarn Company | 114768 | 3,045 | 1,968 | 3,040 | rated |
+| The Great British Yarn Company | 114768 | 3,197 | 1,909 | 3,192 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
 | Twinings Teashop | 3578 | 592 | 576 | 532 | rated |
 | Wave SUPs | 36890 | 136 | 96 | 136 | rated |
