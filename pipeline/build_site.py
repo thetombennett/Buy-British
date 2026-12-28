@@ -343,6 +343,33 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def product_key(mid, feed_brand, title):
+    """Stable id for a product across daily rebuilds (database row ids are not). A product here is
+    one tile: the merchant's sizes and colours grouped by (merchant, feed brand, product name),
+    exactly as group() does, so the key is a short hash of those three. Feed item ids aren't used
+    because each size has its own and the cheapest one changes."""
+    raw = f"{mid}|{(feed_brand or '').strip().lower()}|{(title or '').strip().lower()}"
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def brand_key(name):
+    """Followable maker (the brand with the medal rating): brand:<slug>, as in brands/<slug>.html."""
+    return f"brand:{slug(name)}"
+
+
+def shop_key(name):
+    return f"shop:{slug(name)}"
+
+
+def multi_brand_shops():
+    """Shops that sell several makers we rate (Farmfetch, Ethical Superstore...): these can be
+    followed as a shop as well as brand by brand."""
+    return {b.get("retailer") or b["name"] for b in BRANDS.values() if "makers" in b and b.get("listed") is not False}
+
+
+MULTI_SHOPS = multi_brand_shops()
+
+
 def price(p):
     return f"£{p:,.2f}"
 
@@ -402,6 +429,7 @@ def group(rows):
             heading, kind = classify(page, r["path"], r["title"], b["name"])
             if heading:
                 card = dict(r, b=b, varies=False, page=page, section=heading, type=kind,
+                            id=product_key(r["mid"], r["brand"], r["title"]),
                             tags=tags_for(page, heading, r["path"], r["title"], b["name"]))
                 kids = PAGES[page].get("kids")
                 card["_kids"] = bool(kids and re.search(kids, f'{r["path"]} | {r["title"]} | brand:{b["name"]}'.lower()))
@@ -475,6 +503,7 @@ def medal_symbols():
 <rect x="10.5" y="13.75" width="19" height="9.5" rx="1.2" fill="none" stroke="#0B2545" stroke-width="1.5"/>
 <path d="M7.6 12.4 C9 8.6 12 5.6 15.8 4.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
 <circle cx="20" cy="30" r="1.6" fill="{dark}"/></symbol>''')
+    out.append('<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.6s-7.6-4.6-9.3-9.4C1.5 7.8 3.6 4.4 7 4.2c2-.1 3.8 1 5 2.7 1.2-1.7 3-2.8 5-2.7 3.4.2 5.5 3.6 4.3 7-1.7 4.8-9.3 9.4-9.3 9.4z"/></symbol>')
     out.append("</defs></svg>")
     return "".join(out)
 
@@ -491,7 +520,8 @@ def podium():
             f'<span>{medal("bronze", 64, True)}</span></div>')
 
 
-NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("deals.html", "Deals"), ("brands.html", "Brands"), ("about.html", "About us")]  # Contact us is in the footer
+NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("deals.html", "Deals"), ("brands.html", "Brands"), ("about.html", "About us"),
+       ("myshop.html", "My Shop")]  # Contact us is in the footer
 
 
 def search_form(root, cls="", value="", form_id=""):
@@ -503,8 +533,13 @@ def search_form(root, cls="", value="", form_id=""):
 
 
 def layout(file, title, description, body, current, root="", header_search=True):
-    links = "\n".join(
-        f'      <a href="{root}{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV)
+    def nav_link(h, t):
+        cur = ' aria-current="page"' if h == current else ""
+        if h == "myshop.html":  # count of saved products and followed brands, filled in by site.js
+            return (f'      <a class="nav-myshop" href="{root}{h}"{cur}><svg class="nav-heart" width="18" height="18" aria-hidden="true">'
+                    f'<use href="#heart"/></svg><span class="nav-label">{t}</span><span class="nav-count" hidden></span></a>')
+        return f'      <a href="{root}{h}"{cur}>{t}</a>'
+    links = "\n".join(nav_link(h, t) for h, t in NAV)
     r = root
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -542,6 +577,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
     <nav class="footer-links" aria-label="Footer">
       <a href="{r}shop.html">Shop</a>
       <a href="{r}deals.html">Deals</a>
+      <a href="{r}myshop.html">My Shop</a>
       <a href="{r}brands.html">Brands</a>
       <a href="{r}search.html">Search</a>
       <a href="{r}for-brands.html#medals">How medal ratings work</a>
@@ -571,6 +607,27 @@ def chips(b, size=20, sale=False):
 SALE_TAG = ' <span class="sale-tag">Sale</span>'
 
 
+def fav_button(name, cls="fav", text=""):
+    """Heart that saves a product to My Shop (site.js does the saving; it starts unpressed)."""
+    label = f'<span class="fav-text">{text}</span>' if text else ""
+    return (f'<button type="button" class="{cls}" aria-pressed="false" aria-label="Save {esc(name)}">'
+            f'<svg width="20" height="20" aria-hidden="true"><use href="#heart"/></svg>{label}</button>')
+
+
+def follow_button(key, name, tier, url, small=False):
+    """Follow a brand (the maker with the medal rating) or a multi-brand shop. url is from the site root."""
+    return (f'<button type="button" class="follow{" follow-sm" if small else ""}" data-follow="{key}" data-name="{esc(name)}" '
+            f'data-m="{tier or ""}" data-u="{esc(url)}" aria-pressed="false" aria-label="Follow {esc(name)}">Follow</button>')
+
+
+def brand_follow(b, small=False):
+    return follow_button(brand_key(b["name"]), b["name"], b["tier"], f'brands/{slug(b["name"])}.html', small)
+
+
+def shop_follow(name, tier=None, small=False):
+    return follow_button(shop_key(name), name, tier, f"search.html?shop={quote(name)}", small)
+
+
 def card_html(c, root=""):
     b = c["b"]
     tier = b["tier"]
@@ -579,7 +636,8 @@ def card_html(c, root=""):
     kind = f' data-t="{slug(c["section"])}--{slug(c["type"])}"' if c.get("type") else ""
     tags = f' data-tags="{" ".join(c["tags"])}"' if c.get("tags") else ""
     save = f' data-save="{c["save"]}"' if c.get("save") else ""
-    return f'''<li class="card" data-g="{c["gender"]}" data-m="{tier}" data-p="{c["page"]}"{kind}{tags}{save}>
+    sale = f' data-w="{c["was"]}"' if c.get("was") else ""
+    return f'''<li class="card" data-id="{c["id"]}" data-pr="{c["price"]}"{sale} data-g="{c["gender"]}" data-m="{tier}" data-p="{c["page"]}" data-sc="{slug(c["section"])}"{kind}{tags}{save}>
   <a href="{root}p/{c["slug"]}.html">
     <div class="thumb"><img src="{esc(image(c["image_url"]))}" alt="{esc(name)}" loading="lazy" width="480" height="600">
       <span class="chips">{chips(b)}</span></div>
@@ -591,6 +649,7 @@ def card_html(c, root=""):
       <span class="strip"><span>{esc(b.get("retailer") or b["name"])}</span><b>View ›</b></span>
     </div>
   </a>
+  {fav_button(name)}
 </li>'''
 
 
@@ -835,6 +894,11 @@ def deal_shops(pages, promos):
         s["promos"].append(p)
     for s in shops.values():
         s["cards"].sort(key=lambda c: (-c["save"], c["price"]))
+        if s["name"] in MULTI_SHOPS:
+            s["follow"] = shop_follow(s["name"], small=True)
+        else:
+            b = next((c["b"] for c in s["cards"]), None) or BRANDS.get(s["promos"][0]["merchant_key"])
+            s["follow"] = brand_follow(b, small=True) if b else ""
         s["tiers"] = [t for t in TIER_NAME if t in {c["b"]["tier"] for c in s["cards"]} | {p["tier"] for p in s["promos"]}]
         s["best"] = max([c["save"] for c in s["cards"]] + [p["pct"] or 0 for p in s["promos"]] + [0])
         s["ends"] = min((p["ends"] for p in s["promos"] if p["ends"]), default=None)
@@ -878,6 +942,116 @@ def promo_card(p, today):
       </li>'''
 
 
+FIRST_SEEN = Path(__file__).resolve().parent / "first_seen.tsv"
+
+
+def apply_first_seen(pages, path, today):
+    """Give every product the date it first appeared on the site. The database is rebuilt from scratch
+    each day, so the dates live in first_seen.tsv (product key, date), which the daily run commits.
+    Keys of products that have left are kept, so a product that comes back isn't "new" again."""
+    seen = {}
+    path = Path(path)
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#") and "\t" in line:
+                k, d = line.split("\t", 1)
+                seen[k] = d.strip()
+    for sections in pages.values():
+        for cards in sections.values():
+            for c in cards:
+                c["first_seen"] = seen.setdefault(c["id"], today.isoformat())
+    path.write_text("# product key (see build_site.product_key)\tdate first listed on buybritish.co\n"
+                    + "".join(f"{k}\t{d}\n" for k, d in sorted(seen.items())), encoding="utf-8")
+
+
+def myshop_brands(makers, pages):
+    """brands.json: everything My Shop can show for a followed brand or multi-brand shop."""
+    out = []
+    for name, m in makers.items():
+        cards = {c["id"]: c for cs in m["cards"].values() for c in cs}
+        out.append({"k": brand_key(name), "n": name, "m": m["b"]["tier"], "c": len(cards),
+                    "s": sum(1 for c in cards.values() if c.get("was")), "l": 1 if slug(name) in LOGOS else 0,
+                    "u": f"brands/{slug(name)}.html"})
+    shops = OrderedDict()
+    for sections in pages.values():
+        for cards in sections.values():
+            for c in cards:
+                sh = c["b"].get("retailer")
+                if sh in MULTI_SHOPS:
+                    shops.setdefault(sh, {})[c["id"]] = c
+    for sh, cards in shops.items():
+        tiers = [t for t in TIER_NAME if t in {c["b"]["tier"] for c in cards.values()}]
+        out.append({"k": shop_key(sh), "n": sh, "m": tiers[0], "ms": tiers, "c": len(cards),
+                    "s": sum(1 for c in cards.values() if c.get("was")), "l": 1 if slug(sh) in LOGOS else 0,
+                    "u": f"search.html?shop={quote(sh)}", "shop": 1})
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
+def myshop_promotions(promos):
+    """promotions.json: the Deals page's promotions, each tagged with the follow keys it belongs to."""
+    out = []
+    for p in promos:
+        b = BRANDS.get(p["merchant_key"], {})
+        if p["shop"] in MULTI_SHOPS:
+            keys = [shop_key(p["shop"])]
+            for fb, m in b.get("makers", {}).items():
+                if p["brand"] and p["brand"].lower() in (fb.lower(), m["name"].lower()):
+                    keys.append(brand_key(m["name"]))
+        else:
+            keys = [brand_key(b.get("name") or p["shop"])]
+        out.append({"k": keys, "r": p["shop"], "t": p["title"], "d": p["description"][:180], "e": p["ends"].isoformat() if p["ends"] else "",
+                    "u": p["url"], "m": p["tier"], "x": 1 if p.get("mixed") else 0})
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
+def myshop_page():
+    body = '''  <p class="crumb"><a href="index.html">Home</a> / My Shop</p>
+  <div class="myshop-head">
+    <div><h1>My Shop</h1>
+      <p class="lede">The products you've saved and the British brands you follow, in one place: what's on sale, what's new, and everything you've saved.</p></div>
+    <p class="device-note">Saved on this device only</p>
+  </div>
+  <p class="note" id="ms-blocked" hidden>Your browser is blocking storage for this site, so anything you save will be forgotten when you leave the page.</p>
+  <p class="note" id="ms-loading">Loading your shop…</p>
+  <div id="ms-empty" hidden>
+    <section class="ms-empty">
+      <h2>Build your own British shop</h2>
+      <p>Tap the heart on any product to save it, or follow a brand you like. My Shop then shows you when they're on sale, what's new from your brands since your last visit, and everything you've saved. No account needed.</p>
+    </section>
+    <div class="rail-head"><div><p class="kicker">Get started</p><h2>British brands to follow</h2></div><a class="text-link" href="brands.html">All brands ›</a></div>
+    <ul class="ms-merchants" id="ms-suggest"></ul>
+  </div>
+  <div id="ms-full" hidden>
+    <section id="ms-sale" hidden>
+      <div class="rail-head"><div><p class="kicker">From your brands and saves</p><h2>On sale now</h2></div><a class="text-link" href="deals.html">All deals ›</a></div>
+      <ul class="promos" id="ms-promos"></ul>
+      <ul class="grid" id="ms-sale-grid"></ul>
+      <button type="button" class="btn btn-navy ms-more" id="ms-sale-more" hidden>Show more</button>
+    </section>
+    <section id="ms-new" hidden>
+      <div class="rail-head"><div><p class="kicker" id="ms-new-since">Since your last visit</p><h2>New from your brands</h2></div></div>
+      <ul class="grid" id="ms-new-grid"></ul>
+      <button type="button" class="btn btn-navy ms-more" id="ms-new-more" hidden>Show more</button>
+    </section>
+    <section id="ms-saved" hidden>
+      <div class="rail-head"><div><p class="kicker" id="ms-saved-count"></p><h2>Your saved products</h2></div></div>
+      <div class="deal-tools">
+        <div class="select-wrap deal-select"><label class="sr-only" for="ms-sort">Sort</label><select id="ms-sort">
+          <option value="recent">Recently saved</option><option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option><option value="saving">Biggest saving</option></select></div>
+        <div class="select-wrap deal-select"><label class="sr-only" for="ms-shop">Merchant</label><select id="ms-shop"><option value="">All merchants</option></select></div>
+      </div>
+      <ul class="grid" id="ms-saved-grid"></ul>
+      <div id="ms-gone"></div>
+    </section>
+    <section id="ms-follows" hidden>
+      <div class="rail-head"><div><p class="kicker">Following</p><h2>Your merchants</h2></div><a class="text-link" href="brands.html">Find more brands ›</a></div>
+      <ul class="ms-merchants" id="ms-merchants"></ul>
+    </section>
+  </div>'''
+    return layout("myshop.html", "My Shop | BuyBritish", "Your saved British products and the brands you follow.", body, "myshop.html")
+
+
 def deals_page(shops, checked, today):
     n_cards = sum(len(s["cards"]) for s in shops)
     n_promos = sum(len(s["promos"]) for s in shops)
@@ -901,7 +1075,7 @@ def deals_page(shops, checked, today):
         blocks.append(f'''  <section class="deal-shop" id="{slug(s["name"])}" data-best="{s["best"]}" data-ends="{s["ends"].isoformat() if s["ends"] else ""}">
     <div class="deal-head">
       <div><h2>{esc(s["name"])}</h2><p class="deal-summary">{esc(deal_summary(s))}</p><p class="deal-count">{counts}</p></div>
-      <div class="chip-row">{tiers_html}</div>
+      <div class="deal-side"><div class="chip-row">{tiers_html}</div>{s["follow"]}</div>
     </div>
     {f'<ul class="promos">{promos}</ul>' if promos else ""}
     {f'<ul class="grid deal-grid">{grid}</ul>' if grid else ""}
@@ -1008,6 +1182,14 @@ def clean(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def snapshot(c):
+    """What My Shop keeps about a saved product, so it can still show it once it leaves the feed."""
+    b = c["b"]
+    return {"t": title_case(c["title"]), "b": b["name"], "r": b.get("retailer") or b["name"], "m": b["tier"],
+            "p": c["price"], "w": c.get("was") or 0, "v": 1 if c["varies"] else 0, "i": image(c["image_url"]),
+            "u": f'p/{c["slug"]}.html', "pg": c["page"], "sc": slug(c["section"])}
+
+
 def was_line(c, b):
     """'Was £80.00 at Ribble Cycles': the retailer's own earlier price, as they supply it.
     Worded as the retailer's price, never as a saving we claim."""
@@ -1048,11 +1230,12 @@ def product_page(c, related, checked):
     <div class="product-image"><img src="{esc(image(c["image_url"], 900))}" alt="{esc(name)}" width="900" height="900"></div>
     <div class="product-info">
       <div class="chip-row">{chips(b, 24, sale=bool(c.get("was")))}</div>
-      <p class="brand"><a href="{root}brands/{slug(b["name"])}.html">{esc(b["name"])}</a></p>
+      <p class="brand brand-follow"><a href="{root}brands/{slug(b["name"])}.html">{esc(b["name"])}</a> {brand_follow(b, small=True)}</p>
       <h1>{esc(name)}</h1>
       <p class="origin">{(GENDER_NAME[c["gender"]] + " · ") if c["gender"] else ""}{esc(b["origin"])}</p>
       <p class="product-price">{amount}</p>
       {was_line(c, b)}
+      <div class="save-row" data-id="{c["id"]}" data-snap="{esc(json.dumps(snapshot(c), ensure_ascii=False, separators=(",", ":")))}">{fav_button(name, "fav fav-big", "Save")}</div>
       {f'<p class="description">{esc(desc)}</p>' if desc else ""}
 
       <div class="why">
@@ -1067,7 +1250,7 @@ def product_page(c, related, checked):
       <h2>Where to buy</h2>
       <div class="offer">
         <div>
-          <p class="offer-merchant">{esc(b.get("retailer") or b["name"])}</p>
+          <p class="offer-merchant">{esc(b.get("retailer") or b["name"])} {shop_follow(b["retailer"], small=True) if b.get("retailer") in MULTI_SHOPS else ""}</p>
           <p class="offer-direct">{"Direct from the maker" if b["direct"] else "British retailer"}</p>
           <p class="in-stock">In stock</p>
           <p class="delivery">{delivery}</p>
@@ -1186,7 +1369,8 @@ def brand_detail(name, m, checked):
   <div class="brand-hero">
     {brand_tile(name, b["tier"], root, large=True)}
     <div><h1>{esc(name)}</h1>
-      <p class="lede">{total} product{"s" if total != 1 else ""} in stock · {sold}</p></div>
+      <p class="lede">{total} product{"s" if total != 1 else ""} in stock · {sold}</p>
+      <div class="follow-row">{brand_follow(b)}{"".join(shop_follow(sh) for sh in m["shops"] if sh in MULTI_SHOPS)}</div></div>
   </div>
   {brand_panel(b)}
   {f'<dl class="facts">{facts}</dl>' if facts else ""}
@@ -1206,6 +1390,7 @@ def search_index(pages):
                 out.append({"s": c["slug"], "t": title_case(c["title"]), "b": b["name"], "r": b.get("retailer") or b["name"], "o": b["origin"],
                             "m": b["tier"], "g": c["gender"], "d": 1 if b["direct"] else 0, "p": c["price"], "v": 1 if c["varies"] else 0,
                             "i": image(c["image_url"]), "w": c.get("was") or 0, "sv": c.get("save") or 0,
+                            "id": c["id"], "f": c.get("first_seen", ""), "pg": key, "sc": slug(heading),
                             "k": f'{c["title"]} {b["name"]} {PAGES[key]["title"]} {heading}'.lower()})
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
@@ -1804,6 +1989,73 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .deal-tools .filter{flex:none;min-height:36px}
 .rail .offer-tile{flex:0 0 210px}
 }
+
+.card{position:relative}
+.card > .fav{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:2px 2px 0 var(--ink);padding:0;z-index:2}
+.fav svg{fill:none;stroke:var(--ink);stroke-width:2;overflow:visible}
+.fav[aria-pressed="true"] svg{fill:var(--red);stroke:var(--red)}
+.fav:focus-visible,.follow:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.fav-big{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--white);font:inherit;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.fav-big[aria-pressed="true"]{background:#FFF1F1}
+.save-row{margin:6px 0 16px}
+.follow{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;vertical-align:middle}
+.follow[aria-pressed="true"]{background:var(--white);color:var(--navy)}
+.follow-sm{min-height:32px;padding:0 13px;font-size:.8rem}
+.brand-follow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.follow-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.offer-merchant .follow{margin-left:8px}
+.deal-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.nav-myshop{display:inline-flex;align-items:center;gap:6px}
+.nav-heart{fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.nav-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.nav-count[hidden]{display:none}
+.myshop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.device-note{flex:none;margin-top:14px;font-size:.82rem;font-weight:700;color:var(--muted);background:var(--white);border-radius:999px;padding:6px 14px;box-shadow:var(--shadow)}
+#ms-full section,#ms-empty{margin:28px 0 36px}
+#ms-full section[hidden],#ms-empty[hidden],#ms-full[hidden]{display:none}
+.ms-empty{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 32px;margin-bottom:28px}
+.ms-empty p{max-width:680px}
+.ms-more{margin-top:18px}
+.ms-more[hidden]{display:none}
+.promo-shop{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red-text)}
+.promos[hidden]{display:none}
+.ms-merchants{list-style:none;margin:0;padding:4px 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.ms-merchant{background:var(--white);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px}
+.ms-merchant a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-decoration:none;color:var(--ink)}
+.ms-merchant img,.ms-mono{width:56px;height:56px;border-radius:12px;object-fit:contain;background:var(--tile)}
+.ms-mono{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:1.5rem}
+.ms-mname{font-family:var(--serif);font-weight:700;font-size:1.08rem}
+.ms-mcount{font-size:.85rem;color:var(--muted)}
+.ms-merchant .sale-tag{margin-left:0}
+.ms-merchant .follow{align-self:flex-start}
+.ms-merchant.is-gone{opacity:.7}
+.ms-gone-item{margin-top:22px;background:var(--white);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px}
+.ms-gone-card{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ms-gone-card img{width:72px;height:90px;object-fit:cover;border-radius:10px;filter:grayscale(1);opacity:.6;background:var(--tile)}
+.ms-gone-card p{margin:0}
+.ms-gone-name{font-family:var(--serif);font-weight:700;color:var(--muted)}
+.ms-gone-status{font-weight:700;color:var(--red-text);font-size:.9rem;margin-top:2px !important}
+.ms-remove{background:none;border:0;padding:0;margin-top:6px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;color:var(--ink);text-decoration:underline}
+.ms-similar{margin-top:8px}
+@media (max-width:700px){
+.card > .fav{width:34px;height:34px;top:8px;right:8px}
+.myshop-head{flex-direction:column;gap:0}
+.deal-side{align-items:flex-start}
+.ms-merchants{grid-template-columns:repeat(2,1fr);gap:10px}
+.ms-empty{padding:20px}
+}
+@media (max-width:480px){
+.nav-myshop .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nav-links{max-width:100%;overflow-x:auto;scrollbar-width:none;gap:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{padding:6px 7px;font-size:.88rem}
+.nav-myshop{gap:3px}
+.nav-count{min-width:17px;height:17px;padding:0 4px;font-size:.68rem}
+}
+@media (max-width:374px){
+.nav-links a{padding:5px 5px;font-size:.8rem}
+.nav-heart{width:16px;height:16px}
+}
 """
 
 
@@ -2158,16 +2410,7 @@ JS = r"""(function () {
     });
   }
   function money(p) { return '£' + p.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function card(p) {
-    return '<li class="card" data-g="' + p.g + '"><a href="p/' + p.s + '.html">' +
-      '<div class="thumb"><img src="' + esc(p.i) + '" alt="' + esc(p.t) + '" loading="lazy" width="480" height="600">' +
-      '<span class="chips"><span class="chip chip-' + p.m + '"><svg class="medal" width="20" height="23" role="img" aria-label="' +
-      NAMES[p.m] + ' medal rating"><use href="#medal-' + p.m + '"/></svg>' + NAMES[p.m] + '</span>' +
-      (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
-      '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
-      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <s class="was">' + money(p.w) + '</s> <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
-      '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a></li>';
-  }
+  function card(p) { return window.bbCard(p, ''); }
   function syncUrl() {
     var u = new URLSearchParams();
     if (state.q) u.set('q', state.q);
@@ -2220,6 +2463,7 @@ JS = r"""(function () {
     countEl.textContent = out.length + (out.length === 1 ? ' result' : ' results');
     tries.hidden = !!state.q;
     list.innerHTML = out.slice(0, shown).map(card).join('');
+    if (window.bbSaved) window.bbSaved.mark(list);
     empty.hidden = out.length > 0;
     more.hidden = out.length <= shown;
     sheetUI.update(active, out.length, function () {
@@ -2345,6 +2589,287 @@ JS = r"""(function () {
   }); });
   render();
 })();
+
+// ---------------------------------------------------------------- shared tile builder
+(function () {
+  var NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(p) { return '£' + (+p).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  window.bbEsc = esc; window.bbMoney = money; window.bbSlug = slug; window.bbTierName = NAMES;
+  window.bbMedal = function (m, size) {
+    size = size || 20;
+    return '<svg class="medal" width="' + size + '" height="' + Math.round(size * 1.15) + '" role="img" aria-label="' + NAMES[m] +
+      ' medal rating"><use href="#medal-' + m + '"/></svg>';
+  };
+  // p uses the products.json fields: s slug, t title, b brand, r shop, o origin, m medal, d direct, p price,
+  // v varies, w was-price, i image, id product key, pg page, sc section.
+  window.bbCard = function (p, root, extra) {
+    root = root || '';
+    return '<li class="card' + (extra || '') + '" data-id="' + esc(p.id) + '" data-pr="' + p.p + '"' + (p.w ? ' data-w="' + p.w + '"' : '') +
+      ' data-g="' + esc(p.g || '') + '" data-m="' + p.m + '" data-p="' + esc(p.pg || '') + '" data-sc="' + esc(p.sc || '') + '">' +
+      '<a href="' + root + esc(p.u || ('p/' + p.s + '.html')) + '">' +
+      '<div class="thumb"><img src="' + esc(p.i) + '" alt="' + esc(p.t) + '" loading="lazy" width="480" height="600">' +
+      '<span class="chips"><span class="chip chip-' + p.m + '">' + window.bbMedal(p.m) + NAMES[p.m] + '</span>' +
+      (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
+      '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
+      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <s class="was">' + money(p.w) + '</s> <span class="sale-tag">Sale</span>' : '') +
+      '</span>' + (p.o ? '<span class="origin">' + esc(p.o) + '</span>' : '') +
+      '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a>' +
+      '<button type="button" class="fav" aria-pressed="false" aria-label="Save ' + esc(p.t) + '"><svg width="20" height="20" aria-hidden="true"><use href="#heart"/></svg></button></li>';
+  };
+})();
+
+// ---------------------------------------------------------------- saved products and followed brands
+// Stored on this device only, in localStorage under one versioned key. Shape (ready to sync to an
+// account later: every change carries a time, and removals are kept as tombstones):
+//   { v: 1,
+//     items:   { "product:<key>": { at: ISO time saved, snap: {t,b,r,m,p,w,v,i,u,pg,sc} },
+//                "brand:<slug>" | "shop:<slug>": { at, snap: {n, m, u} } },
+//     removed: { "<same keys>": ISO time removed },
+//     lastVisit, prevVisit: ISO times of My Shop visits (for "New from your brands") }
+// Product keys come from build_site.product_key (merchant + feed brand + product name, hashed), so
+// they survive the daily rebuild. If storage is blocked, everything still works for the page.
+(function () {
+  var KEY = 'buybritish.saved.v1', data = null, blocked = false;
+  function fresh() { return { v: 1, items: {}, removed: {} }; }
+  function load() {
+    if (data) return data;
+    try { data = JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { blocked = true; data = null; }
+    if (!data || data.v !== 1 || typeof data.items !== 'object') data = fresh();
+    if (!data.removed) data.removed = {};
+    return data;
+  }
+  function save() {
+    var cutoff = Date.now() - 180 * 864e5;  // tombstones are only needed until a sync; keep six months
+    Object.keys(data.removed).forEach(function (k) { if (Date.parse(data.removed[k]) < cutoff) delete data.removed[k]; });
+    try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { blocked = true; }
+  }
+  function has(k) { return !!load().items[k]; }
+  function set(k, on, snap) {
+    var d = load(), now = new Date().toISOString();
+    if (on) { d.items[k] = { at: now, snap: snap || {} }; delete d.removed[k]; }
+    else if (d.items[k]) { delete d.items[k]; d.removed[k] = now; }
+    save(); refresh();
+  }
+  function tileSnap(li) {
+    var q = function (sel) { var el = li.querySelector(sel); return el ? el.textContent.trim() : ''; };
+    var img = li.querySelector('img'), a = li.querySelector('a');
+    var href = a ? a.getAttribute('href').replace(/^(\.\.\/)+/, '') : '';
+    return { t: q('.name'), b: q('.brand'), r: q('.strip span'), m: li.dataset.m, p: +li.dataset.pr || 0, w: +li.dataset.w || 0,
+             v: /^From /.test(q('.price')) ? 1 : 0, i: img ? img.getAttribute('src') : '', u: href, pg: li.dataset.p || '', sc: li.dataset.sc || '' };
+  }
+  function mark(root) {
+    (root || document).querySelectorAll('.card[data-id] > .fav').forEach(function (b) {
+      b.setAttribute('aria-pressed', has('product:' + b.parentNode.dataset.id));
+    });
+    (root || document).querySelectorAll('.save-row[data-id] .fav').forEach(function (b) {
+      var on = has('product:' + b.closest('.save-row').dataset.id);
+      b.setAttribute('aria-pressed', on);
+      var t = b.querySelector('.fav-text'); if (t) t.textContent = on ? 'Saved' : 'Save';
+    });
+    (root || document).querySelectorAll('.follow[data-follow]').forEach(function (b) {
+      var on = has(b.dataset.follow);
+      b.setAttribute('aria-pressed', on);
+      b.textContent = on ? 'Following' : 'Follow';
+    });
+  }
+  function count() { return Object.keys(load().items).length; }
+  function refresh() {
+    mark();
+    var n = count();
+    document.querySelectorAll('.nav-count').forEach(function (el) { el.textContent = n; el.hidden = !n; });
+    document.querySelectorAll('.nav-myshop').forEach(function (a) {
+      a.setAttribute('aria-label', 'My Shop' + (n ? ', ' + n + ' saved' : ''));
+    });
+    if (window.bbMyShop) window.bbMyShop();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fav, .follow');
+    if (!b) return;
+    e.preventDefault();
+    if (b.classList.contains('follow')) {
+      set(b.dataset.follow, !has(b.dataset.follow), { n: b.dataset.name, m: b.dataset.m, u: b.dataset.u });
+      return;
+    }
+    var row = b.closest('.save-row'), li = b.closest('.card[data-id]');
+    if (row) {
+      var snap = {}; try { snap = JSON.parse(row.dataset.snap); } catch (err) {}
+      set('product:' + row.dataset.id, !has('product:' + row.dataset.id), snap);
+    } else if (li) {
+      set('product:' + li.dataset.id, !has('product:' + li.dataset.id), tileSnap(li));
+    }
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { data = null; refresh(); } });
+  window.bbSaved = { load: load, save: save, has: has, set: set, mark: mark, count: count, blocked: function () { load(); return blocked; } };
+  refresh();
+})();
+
+// ---------------------------------------------------------------- My Shop
+(function () {
+  var full = document.getElementById('ms-full');
+  if (!full) return;
+  var S = window.bbSaved, esc = window.bbEsc, slug = window.bbSlug;
+  var products = null, byId = {}, brands = {}, promos = [], ready = false;
+  var SHOW = 8, shownSale = SHOW, shownNew = SHOW;
+  var d = S.load(), now = Date.now();
+  // A visit starts when My Shop is opened more than an hour after the last time.
+  if (!d.lastVisit || now - Date.parse(d.lastVisit) > 36e5) { d.prevVisit = d.lastVisit || null; }
+  d.lastVisit = new Date(now).toISOString();
+  S.save();
+  if (S.blocked()) document.getElementById('ms-blocked').hidden = false;
+  var sortEl = document.getElementById('ms-sort'), shopEl = document.getElementById('ms-shop');
+
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  Promise.all([getJSON('products.json'), getJSON('brands.json'), getJSON('promotions.json').catch(function () { return []; })])
+    .then(function (res) {
+      products = res[0];
+      products.forEach(function (p) { if (!byId[p.id]) byId[p.id] = p; });
+      products = Object.keys(byId).map(function (k) { return byId[k]; });
+      res[1].forEach(function (b) { brands[b.k] = b; });
+      promos = res[2];
+      ready = true; render();
+    })
+    .catch(function () { document.getElementById('ms-loading').textContent = 'My Shop could not load. Please refresh the page.'; });
+
+  function followKeysOf(p) { return ['brand:' + slug(p.b), 'shop:' + slug(p.r)]; }
+  function ukDay(iso) {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(iso)); }
+    catch (e) { return iso.slice(0, 10); }
+  }
+  function endsText(e) {
+    if (!e) return 'No end date given';
+    var t0 = Date.parse(ukDay(new Date().toISOString()) + 'T00:00:00Z'), days = Math.round((Date.parse(e + 'T00:00:00Z') - t0) / 864e5);
+    if (days < 0) return '';
+    return days === 0 ? 'Ends today' : days === 1 ? 'Ends tomorrow' : days <= 14 ? 'Ends in ' + days + ' days'
+      : 'Ends ' + new Date(e + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
+  function promoCard(p) {
+    var ends = endsText(p.e);
+    if (p.e && !ends) return '';
+    return '<li class="promo"><p class="promo-shop">' + esc(p.r) + '</p><p class="promo-title">' + esc(p.t) + '</p>' +
+      (p.d && p.d.toLowerCase().indexOf(p.t.toLowerCase()) !== 0 ? '<p class="promo-desc">' + esc(p.d) + '</p>' : '') +
+      '<p class="promo-meta"><span class="ends' + (/today|tomorrow|in [1-3] days/.test(ends) ? ' soon' : '') + '">' + esc(ends) + '</span></p>' +
+      (p.x ? '<p class="promo-note">Offer from ' + esc(p.r) + ', which also sells brands without a medal rating. Look for the medal rating on each product.</p>' : '') +
+      (p.u ? '<a class="btn btn-navy promo-btn" href="' + esc(p.u) + '" rel="sponsored noopener" target="_blank">See the offer at ' + esc(p.r) + '</a>' : '') + '</li>';
+  }
+  function merchantTile(k, b, snap, follow) {
+    b = b || { n: snap.n, m: snap.m || 'silver', c: 0, s: 0, u: snap.u || '' };
+    var gone = !brands[k];
+    return '<li class="ms-merchant' + (gone ? ' is-gone' : '') + '"><a href="' + esc(b.u) + '">' +
+      (b.l ? '<img src="logos/' + esc(k.split(':')[1]) + '.webp" alt="" width="56" height="56" loading="lazy">' : '<span class="ms-mono">' + esc((b.n || '?').charAt(0)) + '</span>') +
+      '<span class="ms-mname">' + esc(b.n) + '</span>' +
+      '<span class="chip chip-' + b.m + '">' + window.bbMedal(b.m, 18) + window.bbTierName[b.m] + '</span>' +
+      '<span class="ms-mcount">' + (gone ? 'No products listed right now' : b.c + ' product' + (b.c === 1 ? '' : 's') + (b.shop ? ' · shop' : '')) + '</span>' +
+      (b.s ? '<span class="sale-tag">On sale</span>' : '') + '</a>' +
+      '<button type="button" class="follow follow-sm" data-follow="' + esc(k) + '" data-name="' + esc(b.n) + '" data-m="' + esc(b.m) + '" data-u="' + esc(b.u) + '" aria-pressed="' + (follow ? 'true' : 'false') + '">' + (follow ? 'Following' : 'Follow') + '</button></li>';
+  }
+  function similar(snap) {
+    var pool = products.filter(function (p) { return p.pg === snap.pg && p.sc === snap.sc; });
+    if (pool.length < 4) pool = pool.concat(products.filter(function (p) { return p.pg === snap.pg && p.sc !== snap.sc; }));
+    var rank = { gold: 0, silver: 1, bronze: 2 };
+    return pool.sort(function (a, b) { return rank[a.m] - rank[b.m] || Math.abs(a.p - snap.p) - Math.abs(b.p - snap.p); }).slice(0, 4);
+  }
+
+  window.bbMyShop = function () { if (ready) render(); };
+  function render() {
+    document.getElementById('ms-loading').hidden = true;
+    var items = S.load().items, keys = Object.keys(items);
+    var savedKeys = keys.filter(function (k) { return k.indexOf('product:') === 0; });
+    var followKeys = keys.filter(function (k) { return k.indexOf('brand:') === 0 || k.indexOf('shop:') === 0; });
+    var empty = !keys.length;
+    document.getElementById('ms-empty').hidden = !empty;
+    full.hidden = empty;
+    if (empty) {
+      var list = Object.keys(brands).map(function (k) { return brands[k]; }).filter(function (b) { return !b.shop; });
+      var pick = [];
+      ['gold', 'silver'].forEach(function (t) {
+        pick = pick.concat(list.filter(function (b) { return b.m === t; }).sort(function (a, b) { return b.c - a.c; }).slice(0, t === 'gold' ? 4 : 2));
+      });
+      document.getElementById('ms-suggest').innerHTML = pick.map(function (b) { return merchantTile(b.k, b, null, false); }).join('');
+      return;
+    }
+    var follows = {}; followKeys.forEach(function (k) { follows[k] = 1; });
+    var isFollowed = function (p) { return followKeysOf(p).some(function (k) { return follows[k]; }); };
+
+    // On sale now: saved products with a was-price today, then followed brands' reduced products.
+    var saleSeen = {}, sale = [];
+    savedKeys.forEach(function (k) { var p = byId[k.slice(8)]; if (p && p.w) { sale.push(p); saleSeen[p.id] = 1; } });
+    products.filter(function (p) { return p.w && !saleSeen[p.id] && isFollowed(p); })
+      .sort(function (a, b) { return (b.sv || 0) - (a.sv || 0); }).forEach(function (p) { sale.push(p); });
+    var myPromos = promos.filter(function (p) { return p.k.some(function (k) { return follows[k]; }); }).map(promoCard).join('');
+    document.getElementById('ms-promos').innerHTML = myPromos;
+    document.getElementById('ms-promos').hidden = !myPromos;
+    document.getElementById('ms-sale-grid').innerHTML = sale.slice(0, shownSale).map(function (p) { return window.bbCard(p, ''); }).join('');
+    document.getElementById('ms-sale-more').hidden = sale.length <= shownSale;
+    document.getElementById('ms-sale').hidden = !sale.length && !myPromos;
+
+    // New from your brands: first listed after the previous visit.
+    var prev = S.load().prevVisit, fresh = [];
+    if (prev && followKeys.length) {
+      var since = ukDay(prev);
+      fresh = products.filter(function (p) { return p.f && p.f > since && isFollowed(p); })
+        .sort(function (a, b) { return a.f < b.f ? 1 : a.f > b.f ? -1 : 0; });
+      document.getElementById('ms-new-since').textContent = 'Since your last visit on ' +
+        new Date(prev).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    }
+    document.getElementById('ms-new-grid').innerHTML = fresh.slice(0, shownNew).map(function (p) { return window.bbCard(p, ''); }).join('');
+    document.getElementById('ms-new-more').hidden = fresh.length <= shownNew;
+    document.getElementById('ms-new').hidden = !fresh.length;
+
+    // Your saved products: today's details where the product is still listed, the snapshot where not.
+    var live = [], gone = [];
+    savedKeys.forEach(function (k) {
+      var id = k.slice(8), it = items[k], p = byId[id];
+      if (p) live.push({ p: p, at: it.at }); else gone.push({ id: id, s: it.snap || {}, at: it.at });
+    });
+    var shops = {}; live.forEach(function (x) { shops[x.p.r] = 1; }); gone.forEach(function (x) { if (x.s.r) shops[x.s.r] = 1; });
+    var cur = shopEl.value;
+    shopEl.innerHTML = '<option value="">All merchants</option>' + Object.keys(shops).sort().map(function (r) {
+      return '<option value="' + esc(r) + '"' + (r === cur ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('');
+    if (cur && !shops[cur]) shopEl.value = '';
+    var f = shopEl.value;
+    var by = {
+      recent: function (a, b) { return a.at < b.at ? 1 : -1; },
+      price_asc: function (a, b) { return a.p.p - b.p.p; },
+      price_desc: function (a, b) { return b.p.p - a.p.p; },
+      saving: function (a, b) { return (b.p.sv || 0) - (a.p.sv || 0) || (a.at < b.at ? 1 : -1); }
+    };
+    var shown = live.filter(function (x) { return !f || x.p.r === f; }).sort(by[sortEl.value] || by.recent);
+    document.getElementById('ms-saved-grid').innerHTML = shown.map(function (x) { return window.bbCard(x.p, ''); }).join('');
+    document.getElementById('ms-gone').innerHTML = gone.filter(function (x) { return !f || x.s.r === f; }).map(function (x) {
+      var sim = similar(x.s);
+      return '<div class="ms-gone-item"><div class="ms-gone-card">' +
+        (x.s.i ? '<img src="' + esc(x.s.i) + '" alt="" width="96" height="120" loading="lazy">' : '') +
+        '<div><p class="brand">' + esc(x.s.b || '') + '</p><p class="ms-gone-name">' + esc(x.s.t || 'Saved product') + '</p>' +
+        '<p class="ms-gone-status">No longer available' + (x.s.r ? ' at ' + esc(x.s.r) : '') + '</p>' +
+        '<button type="button" class="text-link ms-remove" data-remove="product:' + esc(x.id) + '">Remove</button></div></div>' +
+        (sim.length ? '<p class="kicker">Similar British products</p><ul class="grid ms-similar">' + sim.map(function (p) { return window.bbCard(p, ''); }).join('') + '</ul>' : '') +
+        '</div>';
+    }).join('');
+    document.getElementById('ms-saved-count').textContent = savedKeys.length + ' saved';
+    document.getElementById('ms-saved').hidden = !savedKeys.length;
+
+    // Your merchants
+    document.getElementById('ms-merchants').innerHTML = followKeys.sort(function (a, b) { return items[a].at < items[b].at ? 1 : -1; })
+      .map(function (k) { return merchantTile(k, brands[k], items[k].snap || {}, true); }).join('');
+    document.getElementById('ms-follows').hidden = !followKeys.length;
+    S.mark(full);
+  }
+  sortEl.addEventListener('change', render);
+  shopEl.addEventListener('change', render);
+  document.getElementById('ms-sale-more').addEventListener('click', function () { shownSale += 24; render(); });
+  document.getElementById('ms-new-more').addEventListener('click', function () { shownNew += 24; render(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-remove]');
+    if (b) { S.set(b.dataset.remove, false); }
+  });
+})();
+
 """
 
 
@@ -2364,6 +2889,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default="buybritish.db")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--first-seen", default=str(FIRST_SEEN), help="file of product first-listed dates (kept between runs)")
     ap.add_argument("--feeds", default="feeds", help="folder holding awin_promotions.json (see fetch_promotions.py)")
     ap.add_argument("--checked", help="date the prices were downloaded, YYYY-MM-DD. Use this when a feed "
                                       "file is older than the import run; defaults to the import date")
@@ -2378,6 +2904,7 @@ def main():
         files[cfg["file"]], counts[key] = category_page(key, cfg, pages[key], checked)
     import deals
     today = deals.uk_today()
+    apply_first_seen(pages, args.first_seen, today)
     promos, skipped, deals_per_source, notes = deals.collect_promotions(args.feeds, today,
                                                                          unrated=deals.unrated_brands(args.db))
     shops = deal_shops(pages, promos)
@@ -2391,6 +2918,9 @@ def main():
     LOGOS.update(p.stem for p in (out / "logos").glob("*.webp"))
     makers = collect_brands(pages)
     files["brands.html"] = brand_directory(makers)
+    files["brands.json"] = myshop_brands(makers, pages)
+    files["promotions.json"] = myshop_promotions(promos)
+    files["myshop.html"] = myshop_page()
     bdir = out / "brands"
     bdir.mkdir(exist_ok=True)
     for old in bdir.glob("*.html"):

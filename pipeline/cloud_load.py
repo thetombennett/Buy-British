@@ -113,6 +113,29 @@ ALTER TABLE offer ADD COLUMN IF NOT EXISTS rrp_gbp NUMERIC(10,2);        -- reco
 CREATE INDEX IF NOT EXISTS product_on_sale_idx ON product (on_sale) WHERE on_sale;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS shop TEXT;  -- the shop as the website names it (deal_shop.shop)
 -- Deals (Dec 2026): the website's deals.html as tables. See pipeline/deals.py for the rules.
+-- Favourites and My Shop (Dec 2026). Saved items live on the device; these columns give them keys
+-- that survive the daily rebuild. product_key = build_site.product_key (merchant + feed brand +
+-- product name, hashed): the same for every size/colour row of one product, as on the website.
+ALTER TABLE product ADD COLUMN IF NOT EXISTS product_key TEXT;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS first_seen DATE;   -- first listed on buybritish.co (pipeline/first_seen.tsv)
+ALTER TABLE product ADD COLUMN IF NOT EXISTS brand_key TEXT;    -- brand:<slug>, the maker with the medal rating
+ALTER TABLE product ADD COLUMN IF NOT EXISTS shop_key TEXT;     -- shop:<slug>
+ALTER TABLE maker ADD COLUMN IF NOT EXISTS brand_key TEXT;
+CREATE INDEX IF NOT EXISTS product_key_idx ON product (product_key);
+CREATE INDEX IF NOT EXISTS product_brand_key_idx ON product (brand_key);
+CREATE INDEX IF NOT EXISTS product_shop_key_idx ON product (shop_key);
+-- Everything that can be followed: every brand, plus shops selling several brands we rate.
+CREATE TABLE IF NOT EXISTS followable (
+    key         TEXT PRIMARY KEY,   -- brand:<slug> or shop:<slug>, the same keys as the website
+    kind        TEXT NOT NULL,      -- brand | shop
+    name        TEXT NOT NULL,
+    tier        TEXT NOT NULL,      -- a shop's best medal rating among its brands
+    tiers       TEXT[] NOT NULL,
+    products    INTEGER NOT NULL,   -- listed in stock
+    on_sale     INTEGER NOT NULL,
+    logo_url    TEXT,
+    web_url     TEXT NOT NULL       -- brand page, or the shop's products on the website
+);
 CREATE TABLE IF NOT EXISTS deal_shop (
     shop          TEXT PRIMARY KEY,         -- matches product.shop and promotion.shop
     slug          TEXT NOT NULL,            -- buybritish.co/deals.html#<slug>
@@ -156,7 +179,7 @@ READ_ONLY = """
 DO $$
 DECLARE t TEXT;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['maker', 'product', 'offer', 'category', 'shelf', 'meta', 'deal_shop', 'promotion'] LOOP
+  FOREACH t IN ARRAY ARRAY['maker', 'product', 'offer', 'category', 'shelf', 'meta', 'deal_shop', 'promotion', 'followable'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS "Public read" ON %I', t);
     EXECUTE format('CREATE POLICY "Public read" ON %I FOR SELECT TO anon, authenticated USING (true)', t);
@@ -264,6 +287,7 @@ def collect(db_path):
                 "in_stock": in_stock,
                 "was": r["was_price_gbp"],  # from the same offer as the "from" price
                 "shop": b.get("retailer") or b["name"],
+                "key": site.product_key(r["awin_advertiser_id"], r["brand"], r["normalized_title"]),
                 "price": r["item_price_gbp"],
             }
         elif in_stock:
@@ -273,12 +297,26 @@ def collect(db_path):
 
 
 def deal_data(db_path, feeds_dir=None):
-    """The Deals page's shops and promotions, built by the website's own code."""
+    """The Deals page's shops and promotions, and everything followable, built by the website's own code."""
     import deals
     feeds_dir = feeds_dir or Path(__file__).resolve().parent / "feeds"
     rows, _ = site.load(db_path)
+    pages = site.group(rows)
     promos, _, _, _ = deals.collect_promotions(feeds_dir, unrated=deals.unrated_brands(db_path))
-    return site.deal_shops(site.group(rows), promos), promos
+    site.LOGOS.update(p.stem for p in (Path(__file__).resolve().parent.parent / "logos").glob("*.webp"))
+    follow = json.loads(site.myshop_brands(site.collect_brands(pages), pages))
+    return site.deal_shops(pages, promos), promos, follow
+
+
+def first_seen_dates():
+    """product key -> first-listed date, as build_site.py wrote it earlier in the same run."""
+    out = {}
+    if site.FIRST_SEEN.exists():
+        for line in site.FIRST_SEEN.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#") and "\t" in line:
+                k, d = line.split("\t", 1)
+                out[k] = d.strip()
+    return out
 
 
 def load(db_path, url):
@@ -290,24 +328,31 @@ def load(db_path, url):
             cur.execute(FEEDBACK)
         conn.commit()
         with conn.transaction(), conn.cursor() as cur:
-            cur.execute("TRUNCATE offer, product, maker, category, shelf, meta, deal_shop, promotion")
+            cur.execute("TRUNCATE offer, product, maker, category, shelf, meta, deal_shop, promotion, followable")
             logos = Path(__file__).resolve().parent.parent / "logos"
-            with cur.copy("COPY maker (id, name, tier, tier_rank, medal, facts, direct, product_count, logo_url) FROM STDIN") as cp:
+            with cur.copy("COPY maker (id, name, tier, tier_rank, medal, facts, direct, product_count, logo_url, brand_key) FROM STDIN") as cp:
                 for m in makers.values():
                     s = site.slug(m["name"])
                     logo = f"https://buybritish.co/logos/{s}.webp" if (logos / f"{s}.webp").exists() else None
                     cp.write_row((m["id"], m["name"], m["tier"], m["tier_rank"], Jsonb(m["medal"]),
-                                  Jsonb(m["facts"]), m["direct"], len(m["products"]), logo))
+                                  Jsonb(m["facts"]), m["direct"], len(m["products"]), logo, site.brand_key(m["name"])))
             with cur.copy("COPY product (id, title, description, category, category_path, gender, image_url, maker_id, "
                           "brand, range, tier, tier_rank, medal, direct, from_price_gbp, total_price_gbp, in_stock, "
                           "merchant_name, affiliate_url, page, subcategory, type, tags, kids, "
-                          "was_price_gbp, on_sale, saving_pct, shop) FROM STDIN") as cp:
+                          "was_price_gbp, on_sale, saving_pct, shop, product_key, first_seen, brand_key, shop_key) FROM STDIN") as cp:
+                seen = first_seen_dates()
                 for p in products.values():
                     was, now = p["was"], p["price"]
                     saving = round((was - now) / was * 100) if was else None
-                    cp.write_row(p["row"] + [was, bool(was and p["row"][16]), saving, p["shop"]])
+                    cp.write_row(p["row"] + [was, bool(was and p["row"][16]), saving, p["shop"], p["key"],
+                                             seen.get(p["key"]), site.brand_key(p["row"][8]), site.shop_key(p["shop"])])
             # Deals: exactly what the website's deals.html shows (same code, same rules).
-            shops, promos = deal_data(db_path)
+            shops, promos, follow = deal_data(db_path)
+            with cur.copy("COPY followable (key, kind, name, tier, tiers, products, on_sale, logo_url, web_url) FROM STDIN") as cp:
+                for f in follow:
+                    cp.write_row((f["k"], "shop" if f.get("shop") else "brand", f["n"], f["m"], f.get("ms") or [f["m"]],
+                                  f["c"], f["s"], f"https://buybritish.co/logos/{f['k'].split(':', 1)[1]}.webp" if f["l"] else None,
+                                  "https://buybritish.co/" + f["u"]))
             with cur.copy("COPY deal_shop (shop, slug, position, tiers, summary, sale_items, promotions, best_pct, "
                           "ends_soonest) FROM STDIN") as cp:
                 for i, sh in enumerate(shops):
