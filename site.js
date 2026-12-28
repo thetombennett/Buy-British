@@ -356,7 +356,7 @@
       NAMES[p.m] + ' medal rating"><use href="#medal-' + p.m + '"/></svg>' + NAMES[p.m] + '</span>' +
       (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
       '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
-      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
+      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <s class="was">' + money(p.w) + '</s> <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
       '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a></li>';
   }
   function syncUrl() {

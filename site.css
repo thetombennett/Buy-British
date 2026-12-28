@@ -340,6 +340,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .report-link a{color:var(--muted)}
 
 .chip-sale{background:var(--gold-bg,#FFF1C9);color:var(--red) !important;border-color:var(--red) !important;padding:3px 11px !important;box-shadow:2px 2px 0 var(--red) !important}
+.price s.was{font-family:var(--sans);font-size:.86rem;font-weight:500;color:var(--muted);margin-left:4px;text-decoration-thickness:1.5px}
+.promo-note{font-size:.8rem;color:var(--muted)}
 .sale-tag{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 8px;border:1.5px solid var(--red);border-radius:999px;background:#FFF1C9;color:var(--red);font-size:.72rem;font-weight:700;line-height:1.4}
 .was-price{margin:-4px 0 0;font-size:1rem;color:var(--ink)}
 .was-price s{color:var(--muted);text-decoration-thickness:1.5px}
