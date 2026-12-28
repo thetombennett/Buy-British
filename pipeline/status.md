@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-28 09:54 UTC. Prices checked 2026-12-28 09:53 UTC.
+Run at 2026-12-28 10:26 UTC. Prices checked 2026-12-28 10:25 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -11,10 +11,10 @@ Run at 2026-12-28 09:54 UTC. Prices checked 2026-12-28 09:53 UTC.
 | Cornish Sea Salt | 112254 | 42 | 36 | 38 | rated |
 | Denbies | direct:denbies | 27 | 27 | 0 | rated |
 | Ethical Superstore | 3651 | 6,667 | 6,667 | 4,111 | rated |
-| Farmfetch | 75682 | 2,561 | 1,898 | 1,768 | rated |
+| Farmfetch | 75682 | 2,561 | 1,910 | 1,768 | rated |
 | Hudson Shoes UK | 125558 | 410 | 280 | 410 | rated |
 | Lakeland Fashion | 26373 | 5,518 | 2,462 | 5,331 | rated |
-| Lyle & Scott UK | 24469 | 16,371 | 13,796 | 16,371 | rated |
+| Lyle & Scott UK | 24469 | 16,371 | 13,795 | 16,371 | rated |
 | Mous | direct:mous | 661 | 625 | 661 | rated |
 | Nothing | direct:nothing | 32 | 21 | 32 | rated |
 | OLPRO | 11300 | 283 | 212 | 283 | rated |
@@ -28,7 +28,7 @@ Run at 2026-12-28 09:54 UTC. Prices checked 2026-12-28 09:53 UTC.
 | The Cornish Seaweed Bath Company | 118257 | 120 | 108 | 101 | rated |
 | The Great British Yarn Company | 114768 | 3,197 | 1,813 | 3,192 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
-| Twinings Teashop | 3578 | 592 | 576 | 532 | rated |
+| Twinings Teashop | 3578 | 592 | 575 | 532 | rated |
 | Wave SUPs | 36890 | 136 | 96 | 136 | rated |
 
 ## Ethical Superstore (3651): 205 brands not yet rated, 472 offers
