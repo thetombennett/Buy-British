@@ -6,7 +6,7 @@ name: Deals check (review branch only)
 on:
   push:
     branches: [deals]
-    paths-ignore: ["pipeline/deals_report.md"]
+    paths-ignore: ["pipeline/deals_report.md", "pipeline/shop_check.md"]
   workflow_dispatch:
 
 permissions:
@@ -39,11 +39,13 @@ jobs:
         run: python import.py 'feeds/*.csv' buybritish.db
       - name: Deals report
         run: python deals_report.py buybritish.db feeds > deals_report.md && cat deals_report.md
+      - name: Shop check
+        run: python shop_check.py feeds > shop_check.md && cat shop_check.md
       - name: Commit report to this branch
         run: |
           cd ..
           git config user.name "BuyBritish"
           git config user.email "hello@buybritish.co"
-          git add pipeline/deals_report.md
+          git add pipeline/deals_report.md pipeline/shop_check.md
           git diff --cached --quiet || git commit -q -m "Deals report $(date -u +%Y-%m-%d) [skip ci]"
           git push
