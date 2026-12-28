@@ -2374,7 +2374,7 @@ def main():
         files[cfg["file"]], counts[key] = category_page(key, cfg, pages[key], checked)
     import deals
     today = deals.uk_today()
-    promos, skipped, _, notes = deals.collect_promotions(args.feeds, today)
+    promos, skipped, deals_per_source, notes = deals.collect_promotions(args.feeds, today)
     shops = deal_shops(pages, promos)
     files["deals.html"] = deals_page(shops, checked, today)
     files["index.html"] = home_page(pages, counts, checked, offers_strip(shops, today))
@@ -2410,6 +2410,21 @@ def main():
     for key, n in counts.items():
         print(f"{PAGES[key]['file']}: {n} products")
     print(f"brands.html: {len(makers)} brands")
+    status = [f"# Deals status ({today:%-d %B %Y})", "",
+              f"{len(shops)} shops, {sum(len(s['cards']) for s in shops)} reduced products, {len(promos)} promotions.", "",
+              "| Promotions shown by source | Count |", "|---|---:|"]
+    raw = Path(args.feeds) / deals.AWIN_FILE
+    if raw.exists():
+        items = json.loads(raw.read_text(encoding="utf-8"))
+        v = sum(1 for o in items if o.get("type") == "voucher")
+        status[2:2] = [f"Awin returned {len(items)} active offers for joined programmes ({v} voucher codes).", ""]
+    status += [f"| {src} | {n} |" for src, n in sorted(deals_per_source.items())] or ["| (none) | 0 |"]
+    status += ["", "| Promotions skipped | Count |", "|---|---:|"]
+    status += [f"| {r} | {n} |" for r, n in skipped.most_common()] or ["| (none) | 0 |"]
+    status += ["", "| Shop | Promotion shown | Ends |", "|---|---|---|"]
+    status += [f"| {p['shop']} | {p['title'].replace('|', '/')} | {p['ends'] or ''} |" for p in promos]
+    status += [""] + [f"- {n}" for n in notes]
+    (Path(__file__).resolve().parent / "deals_status.md").write_text("\n".join(status) + "\n", encoding="utf-8")
     print(f"deals.html: {len(shops)} shops, {sum(len(s['cards']) for s in shops)} reduced products, "
           f"{len(promos)} promotions ({sum(skipped.values())} skipped: "
           + (", ".join(f"{n} {r}" for r, n in skipped.most_common()) or "none") + ")")
