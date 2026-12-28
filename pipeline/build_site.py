@@ -614,18 +614,21 @@ def fav_button(name, cls="fav", text=""):
             f'<svg width="20" height="20" aria-hidden="true"><use href="#heart"/></svg>{label}</button>')
 
 
-def follow_button(key, name, tier, url, small=False):
-    """Follow a brand (the maker with the medal rating) or a multi-brand shop. url is from the site root."""
-    return (f'<button type="button" class="follow{" follow-sm" if small else ""}" data-follow="{key}" data-name="{esc(name)}" '
-            f'data-m="{tier or ""}" data-u="{esc(url)}" aria-pressed="false" aria-label="Follow {esc(name)}">Follow</button>')
+def follow_button(key, name, tier, url, small=False, named=False):
+    """Follow a brand (the maker with the medal rating) or a multi-brand shop. url is from the site root.
+    named: say whose ("Follow Ethical Superstore"), where it sits next to another Follow button."""
+    label = f' data-label="{esc(name)}"' if named else ""
+    text = f"Follow {esc(name)}" if named else "Follow"
+    return (f'<button type="button" class="follow{" follow-sm" if small else ""}{" follow-shop" if key.startswith("shop:") else ""}" data-follow="{key}" data-name="{esc(name)}" '
+            f'data-m="{tier or ""}" data-u="{esc(url)}"{label} aria-pressed="false" aria-label="Follow {esc(name)}">{text}</button>')
 
 
-def brand_follow(b, small=False):
-    return follow_button(brand_key(b["name"]), b["name"], b["tier"], f'brands/{slug(b["name"])}.html', small)
+def brand_follow(b, small=False, named=False):
+    return follow_button(brand_key(b["name"]), b["name"], b["tier"], f'brands/{slug(b["name"])}.html', small, named)
 
 
-def shop_follow(name, tier=None, small=False):
-    return follow_button(shop_key(name), name, tier, f"search.html?shop={quote(name)}", small)
+def shop_follow(name, tier=None, small=False, named=False):
+    return follow_button(shop_key(name), name, tier, f"search.html?shop={quote(name)}", small, named)
 
 
 def card_html(c, root=""):
@@ -1250,7 +1253,7 @@ def product_page(c, related, checked):
       <h2>Where to buy</h2>
       <div class="offer">
         <div>
-          <p class="offer-merchant">{esc(b.get("retailer") or b["name"])} {shop_follow(b["retailer"], small=True) if b.get("retailer") in MULTI_SHOPS else ""}</p>
+          <p class="offer-merchant">{esc(b.get("retailer") or b["name"])} {shop_follow(b["retailer"], small=True, named=True) if b.get("retailer") in MULTI_SHOPS else ""}</p>
           <p class="offer-direct">{"Direct from the maker" if b["direct"] else "British retailer"}</p>
           <p class="in-stock">In stock</p>
           <p class="delivery">{delivery}</p>
@@ -1370,7 +1373,7 @@ def brand_detail(name, m, checked):
     {brand_tile(name, b["tier"], root, large=True)}
     <div><h1>{esc(name)}</h1>
       <p class="lede">{total} product{"s" if total != 1 else ""} in stock · {sold}</p>
-      <div class="follow-row">{brand_follow(b)}{"".join(shop_follow(sh) for sh in m["shops"] if sh in MULTI_SHOPS)}</div></div>
+      <div class="follow-row">{brand_follow(b, named=any(sh in MULTI_SHOPS for sh in m["shops"]))}{"".join(shop_follow(sh, named=True) for sh in m["shops"] if sh in MULTI_SHOPS)}</div></div>
   </div>
   {brand_panel(b)}
   {f'<dl class="facts">{facts}</dl>' if facts else ""}
@@ -2000,6 +2003,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .save-row{margin:6px 0 16px}
 .follow{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;vertical-align:middle}
 .follow[aria-pressed="true"]{background:var(--white);color:var(--navy)}
+.follow[aria-pressed="true"]::before{content:"✓";margin-right:6px;font-weight:700}
+.follow-row .follow-shop,.offer-merchant .follow-shop{background:var(--white);color:var(--navy)}
+.follow-row .follow-shop[aria-pressed="true"],.offer-merchant .follow-shop[aria-pressed="true"]{background:var(--tile)}
 .follow-sm{min-height:32px;padding:0 13px;font-size:.8rem}
 .brand-follow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .follow-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
@@ -2675,7 +2681,7 @@ JS = r"""(function () {
     (root || document).querySelectorAll('.follow[data-follow]').forEach(function (b) {
       var on = has(b.dataset.follow);
       b.setAttribute('aria-pressed', on);
-      b.textContent = on ? 'Following' : 'Follow';
+      b.textContent = (on ? 'Following' : 'Follow') + (b.dataset.label ? ' ' + b.dataset.label : '');
     });
   }
   function count() { return Object.keys(load().items).length; }
