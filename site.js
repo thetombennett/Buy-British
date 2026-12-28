@@ -614,7 +614,7 @@
     (root || document).querySelectorAll('.follow[data-follow]').forEach(function (b) {
       var on = has(b.dataset.follow);
       b.setAttribute('aria-pressed', on);
-      b.textContent = on ? 'Following' : 'Follow';
+      b.textContent = (on ? 'Following' : 'Follow') + (b.dataset.label ? ' ' + b.dataset.label : '');
     });
   }
   function count() { return Object.keys(load().items).length; }

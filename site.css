@@ -401,6 +401,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .save-row{margin:6px 0 16px}
 .follow{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;vertical-align:middle}
 .follow[aria-pressed="true"]{background:var(--white);color:var(--navy)}
+.follow[aria-pressed="true"]::before{content:"✓";margin-right:6px;font-weight:700}
+.follow-row .follow-shop,.offer-merchant .follow-shop{background:var(--white);color:var(--navy)}
+.follow-row .follow-shop[aria-pressed="true"],.offer-merchant .follow-shop[aria-pressed="true"]{background:var(--tile)}
 .follow-sm{min-height:32px;padding:0 13px;font-size:.8rem}
 .brand-follow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .follow-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
