@@ -114,7 +114,7 @@ def main(db_path, feed_paths):
         tot["listed_was"] += len(ls["was"])
     direct = {mid: s for mid, s in listed.items() if mid not in feeds}
     for mid, s in sorted(direct.items()):
-        print(f"| {s['name']} | brand-direct shop | Shopify compare_at_price | | | | | | | | "
+        print(f"| {s['name']} | brand-direct shop | compare-at price where the shop gives one | | | | | | | | "
               f"{len(s['products']):,} | {len(s['was']):,} |")
         tot["listed"] += len(s["products"])
         tot["listed_was"] += len(s["was"])

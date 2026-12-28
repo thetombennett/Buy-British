@@ -101,6 +101,16 @@ ALTER TABLE product ADD COLUMN IF NOT EXISTS subcategory TEXT;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS type TEXT;
 ALTER TABLE product ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE product ADD COLUMN IF NOT EXISTS kids BOOLEAN NOT NULL DEFAULT FALSE;
+-- Sale prices (Dec 2026). was_price_gbp is the retailer's own earlier price, exactly as their feed
+-- supplies it, and only when it is higher than today's price (never calculated by us). on_sale is
+-- true when the product is in stock and has one. saving_pct is worked out from those two supplied
+-- prices for sorting only: show the was-price credited to the retailer, never a saving as our claim.
+ALTER TABLE product ADD COLUMN IF NOT EXISTS was_price_gbp NUMERIC(10,2);
+ALTER TABLE product ADD COLUMN IF NOT EXISTS on_sale BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS saving_pct SMALLINT;
+ALTER TABLE offer ADD COLUMN IF NOT EXISTS was_price_gbp NUMERIC(10,2);  -- retailer-supplied earlier price
+ALTER TABLE offer ADD COLUMN IF NOT EXISTS rrp_gbp NUMERIC(10,2);        -- recommended retail price; not a sale price
+CREATE INDEX IF NOT EXISTS product_on_sale_idx ON product (on_sale) WHERE on_sale;
 CREATE INDEX IF NOT EXISTS product_shelf_idx ON product (page, subcategory, type);
 CREATE TABLE IF NOT EXISTS meta (
     key     TEXT PRIMARY KEY,
@@ -173,11 +183,15 @@ def collect(db_path):
     db.row_factory = sqlite3.Row
     cols = {r["name"] for r in db.execute("PRAGMA table_info(product)")}
     gender = "p.gender" if "gender" in cols else "NULL"
+    ocols = {r["name"] for r in db.execute("PRAGMA table_info(offer)")}
+    was = "o.was_price_gbp" if "was_price_gbp" in ocols else "NULL"
+    rrp = "o.rrp_gbp" if "rrp_gbp" in ocols else "NULL"
     rows = db.execute(f"""
         SELECT p.id AS pid, p.brand, p.normalized_title, p.description, p.category_top, p.category_path,
                p.image_url, {gender} AS gender,
                o.id AS oid, o.item_price_gbp, o.delivery_price_gbp, o.total_price_gbp, o.availability,
-               o.affiliate_url, o.last_seen_at, m.legal_name, m.awin_advertiser_id
+               o.affiliate_url, o.last_seen_at, m.legal_name, m.awin_advertiser_id,
+               {was} AS was_price_gbp, {rrp} AS rrp_gbp
         FROM product p JOIN offer o ON o.product_id = p.id JOIN merchant m ON m.id = o.merchant_id
         ORDER BY p.id, o.item_price_gbp
     """).fetchall()
@@ -197,7 +211,8 @@ def collect(db_path):
                            "direct": direct, "products": set()}
         makers[key]["products"].add(r["pid"])
         offers.append((r["oid"], r["pid"], r["legal_name"], direct, r["item_price_gbp"], r["delivery_price_gbp"],
-                       r["total_price_gbp"], r["availability"], r["affiliate_url"], r["last_seen_at"]))
+                       r["total_price_gbp"], r["availability"], r["affiliate_url"], r["last_seen_at"],
+                       r["was_price_gbp"], r["rrp_gbp"]))
         p = products.get(r["pid"])
         in_stock = (r["availability"] or "") == "in_stock"
         if p is None:  # rows are cheapest-first, so the first listed offer sets the "from" price
@@ -219,6 +234,8 @@ def collect(db_path):
                         Jsonb(medal), direct, r["item_price_gbp"], r["total_price_gbp"], in_stock,
                         r["legal_name"], r["affiliate_url"], page, section, kind or "", tags, kids],
                 "in_stock": in_stock,
+                "was": r["was_price_gbp"],  # from the same offer as the "from" price
+                "price": r["item_price_gbp"],
             }
         elif in_stock:
             products[r["pid"]]["row"][16] = True
@@ -245,11 +262,14 @@ def load(db_path, url):
                                   Jsonb(m["facts"]), m["direct"], len(m["products"]), logo))
             with cur.copy("COPY product (id, title, description, category, category_path, gender, image_url, maker_id, "
                           "brand, range, tier, tier_rank, medal, direct, from_price_gbp, total_price_gbp, in_stock, "
-                          "merchant_name, affiliate_url, page, subcategory, type, tags, kids) FROM STDIN") as cp:
+                          "merchant_name, affiliate_url, page, subcategory, type, tags, kids, "
+                          "was_price_gbp, on_sale, saving_pct) FROM STDIN") as cp:
                 for p in products.values():
-                    cp.write_row(p["row"])
+                    was, now = p["was"], p["price"]
+                    saving = round((was - now) / was * 100) if was else None
+                    cp.write_row(p["row"] + [was, bool(was and p["row"][16]), saving])
             with cur.copy("COPY offer (id, product_id, merchant_name, direct, item_price_gbp, delivery_price_gbp, "
-                          "total_price_gbp, availability, affiliate_url, last_seen_at) FROM STDIN") as cp:
+                          "total_price_gbp, availability, affiliate_url, last_seen_at, was_price_gbp, rrp_gbp) FROM STDIN") as cp:
                 for o in offers:
                     cp.write_row(o)
             cats = {}
@@ -277,7 +297,8 @@ def load(db_path, url):
                     cp.write_row((pg, site.PAGES[pg]["title"], sec, kind, position.get((pg, sec, kind), 9999), n, n_in))
             for k, v in {"prices_checked": checked or "", "loaded_at": datetime.now(timezone.utc).isoformat(),
                          "makers": str(len(makers)), "products": str(len(products)),
-                         "offers": str(len(offers))}.items():
+                         "offers": str(len(offers)),
+                         "on_sale": str(sum(bool(p["was"] and p["row"][16]) for p in products.values()))}.items():
                 cur.execute("INSERT INTO meta (key, value) VALUES (%s, %s)", (k, v))
     tiers = {}
     for p in products.values():

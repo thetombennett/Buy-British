@@ -367,11 +367,13 @@ def load(db_path):
     con.row_factory = sqlite3.Row
     # A database built before import.py recorded gender has no such column.
     has_gender = any(r["name"] == "gender" for r in con.execute("PRAGMA table_info(product)"))
+    has_was = any(r["name"] == "was_price_gbp" for r in con.execute("PRAGMA table_info(offer)"))
     rows = con.execute(f"""
         SELECT m.awin_advertiser_id AS mid, p.brand, p.normalized_title AS title,
                COALESCE(p.category_path, '') AS path, p.image_url, p.description,
                {"p.gender" if has_gender else "NULL"} AS gender,
-               o.delivery_price_gbp AS delivery, o.item_price_gbp AS price, o.affiliate_url, o.last_seen_at
+               o.delivery_price_gbp AS delivery, o.item_price_gbp AS price, o.affiliate_url, o.last_seen_at,
+               {"o.was_price_gbp" if has_was else "NULL"} AS was
         FROM offer o JOIN product p ON p.id = o.product_id
                      JOIN merchant m ON m.id = o.merchant_id
         WHERE o.availability = 'in_stock' AND o.item_price_gbp > 0
@@ -403,6 +405,12 @@ def group(rows):
                             tags=tags_for(page, heading, r["path"], r["title"], b["name"]))
                 kids = PAGES[page].get("kids")
                 card["_kids"] = bool(kids and re.search(kids, f'{r["path"]} | {r["title"]} | brand:{b["name"]}'.lower()))
+                # On sale only when the retailer supplied a higher earlier price for the price we show.
+                # The saving is worked out from the two supplied prices for sorting only; we never show
+                # it as our own claim.
+                card["save"] = round((r["was"] - r["price"]) / r["was"] * 100) if r["was"] else 0
+                if r["was"]:
+                    card["tags"] = card["tags"] + ["on-sale"]
                 card["_genders"] = [card["gender"] or ""]
                 seen[key] = card
                 pages[page][heading].append(card)
@@ -552,10 +560,14 @@ def layout(file, title, description, body, current, root="", header_search=True)
 '''
 
 
-def chips(b, size=20):
+def chips(b, size=20, sale=False):
     tier = b["tier"]
     direct = '<span class="chip chip-direct">Direct</span>' if b["direct"] else ""
-    return f'<span class="chip chip-{tier}">{medal(tier, size)}{TIER_NAME[tier]}</span>{direct}'
+    badge = '<span class="chip chip-sale">Sale</span>' if sale else ""
+    return f'<span class="chip chip-{tier}">{medal(tier, size)}{TIER_NAME[tier]}</span>{direct}{badge}'
+
+
+SALE_TAG = ' <span class="sale-tag">Sale</span>'
 
 
 def card_html(c, root=""):
@@ -565,14 +577,15 @@ def card_html(c, root=""):
     amount = ("From " if c["varies"] else "") + price(c["price"])
     kind = f' data-t="{slug(c["section"])}--{slug(c["type"])}"' if c.get("type") else ""
     tags = f' data-tags="{" ".join(c["tags"])}"' if c.get("tags") else ""
-    return f'''<li class="card" data-g="{c["gender"]}"{kind}{tags}>
+    save = f' data-save="{c["save"]}"' if c.get("save") else ""
+    return f'''<li class="card" data-g="{c["gender"]}"{kind}{tags}{save}>
   <a href="{root}p/{c["slug"]}.html">
     <div class="thumb"><img src="{esc(image(c["image_url"]))}" alt="{esc(name)}" loading="lazy" width="480" height="600">
       <span class="chips">{chips(b)}</span></div>
     <div class="card-body">
       <span class="brand">{esc(b["name"])}</span>
       <span class="name">{esc(name)}</span>
-      <span class="price">{amount}</span>
+      <span class="price">{amount}{SALE_TAG if c.get("was") else ""}</span>
       <span class="origin">{esc(b["origin"])}</span>
       <span class="strip"><span>{esc(b.get("retailer") or b["name"])}</span><b>View ›</b></span>
     </div>
@@ -709,6 +722,13 @@ def category_page(key, cfg, sections, checked):
         n = sum(slug(tag[0]) in c.get("tags", []) for cards in sections.values() for c in cards)
         if n:
             tag_counts[tag[0]] = n
+    n_sale = sum("on-sale" in c.get("tags", []) for cards in sections.values() for c in cards)
+    if n_sale:
+        groups += (f'<h3 id="f-price">Price</h3><div class="filters" role="group" aria-labelledby="f-price">'
+                   f'<button type="button" class="filter" data-tag="on-sale" data-label="On sale" aria-pressed="false">'
+                   f'On sale <span class="n">{n_sale}</span></button></div>'
+                   f'<h3><label for="page-sort">Sort</label></h3><div class="select-wrap"><select id="page-sort" class="section-select">'
+                   f'<option value="">Recommended</option><option value="saving">Biggest saving</option></select></div>')
     if tag_counts:
         tchips = "".join(f'<button type="button" class="filter" data-tag="{slug(t)}" data-label="{esc(t)}" '
                          f'aria-pressed="false">{esc(t)} <span class="n">{n}</span></button>' for t, n in tag_counts.items())
@@ -797,7 +817,7 @@ def shop_page(pages, counts):
 
 
 SORTS = [("most_british", "Most British first"), ("price_asc", "Price: low to high"), ("price_desc", "Price: high to low"),
-         ("name_asc", "Name: A to Z"), ("name_desc", "Name: Z to A")]
+         ("saving", "Biggest saving"), ("name_asc", "Name: A to Z"), ("name_desc", "Name: Z to A")]
 TRY = ["leather jacket", "soap", "gloves", "tote bag", "hand cream", "wallet"]
 
 
@@ -807,7 +827,8 @@ def search_page():
         for t in TIER_NAME)
     groups = f'''<h3 id="f-medal">Medal rating</h3><div class="filters" role="group" aria-labelledby="f-medal">{filters}</div>
       {gender_filters()}
-      <h3 id="f-seller">Seller</h3><div class="filters" role="group" aria-labelledby="f-seller"><button type="button" class="filter" data-direct="1" data-label="Direct only" aria-pressed="false">Direct only</button></div>'''
+      <h3 id="f-seller">Seller</h3><div class="filters" role="group" aria-labelledby="f-seller"><button type="button" class="filter" data-direct="1" data-label="Direct only" aria-pressed="false">Direct only</button></div>
+      <h3 id="f-price">Price</h3><div class="filters" role="group" aria-labelledby="f-price"><button type="button" class="filter" data-sale="1" data-label="On sale" aria-pressed="false">On sale <span class="n"></span></button></div>'''
     options = "".join(f'<option value="{v}">{esc(label)}</option>' for v, label in SORTS)
     tries = "".join(f'<button type="button" class="try">{esc(t)}</button>' for t in TRY)
     body = f'''  <p class="crumb"><a href="index.html">Home</a> / Search</p>
@@ -838,6 +859,17 @@ def clean(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def was_line(c, b):
+    """'Was £80.00 at Ribble Cycles': the retailer's own earlier price, as they supply it.
+    Worded as the retailer's price, never as a saving we claim."""
+    if not c.get("was"):
+        return ""
+    shop = esc(b.get("retailer") or b["name"])
+    which = " for the lowest-priced option" if c["varies"] else ""
+    return (f'<p class="was-price">Was <s>{price(c["was"])}</s> at {shop}{which}</p>'
+            f'<p class="was-note">Earlier price as given by {shop}. Check the current price at the store.</p>')
+
+
 def product_page(c, related, checked):
     b, cfg, root = c["b"], PAGES[c["page"]], "../"
     tier, name = b["tier"], title_case(c["title"])
@@ -866,11 +898,12 @@ def product_page(c, related, checked):
   <section class="product">
     <div class="product-image"><img src="{esc(image(c["image_url"], 900))}" alt="{esc(name)}" width="900" height="900"></div>
     <div class="product-info">
-      <div class="chip-row">{chips(b, 24)}</div>
+      <div class="chip-row">{chips(b, 24, sale=bool(c.get("was")))}</div>
       <p class="brand"><a href="{root}brands/{slug(b["name"])}.html">{esc(b["name"])}</a></p>
       <h1>{esc(name)}</h1>
       <p class="origin">{(GENDER_NAME[c["gender"]] + " · ") if c["gender"] else ""}{esc(b["origin"])}</p>
       <p class="product-price">{amount}</p>
+      {was_line(c, b)}
       {f'<p class="description">{esc(desc)}</p>' if desc else ""}
 
       <div class="why">
@@ -1023,7 +1056,7 @@ def search_index(pages):
                 b = c["b"]
                 out.append({"s": c["slug"], "t": title_case(c["title"]), "b": b["name"], "r": b.get("retailer") or b["name"], "o": b["origin"],
                             "m": b["tier"], "g": c["gender"], "d": 1 if b["direct"] else 0, "p": c["price"], "v": 1 if c["varies"] else 0,
-                            "i": image(c["image_url"]),
+                            "i": image(c["image_url"]), "w": c.get("was") or 0, "sv": c.get("save") or 0,
                             "k": f'{c["title"]} {b["name"]} {PAGES[key]["title"]} {heading}'.lower()})
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
@@ -1425,6 +1458,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .filters+h2{margin:40px 0 16px}
 .empty{text-align:center;padding:48px 16px}
 #more{border:0;cursor:pointer;font:inherit;font-weight:700;margin-top:28px}
+#more[hidden]{display:none}
 #reset{border:0;cursor:pointer;font:inherit;font-weight:700}
 .product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .product-image{background:var(--tile);border-radius:var(--radius);aspect-ratio:1/1;overflow:hidden;position:sticky;top:20px}
@@ -1569,6 +1603,12 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .report-link{font-size:.85rem;margin-top:4px}
 .report-link a{color:var(--muted)}
+
+.chip-sale{background:var(--gold-bg,#FFF1C9);color:var(--red) !important;border-color:var(--red) !important;padding:3px 11px !important;box-shadow:2px 2px 0 var(--red) !important}
+.sale-tag{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 8px;border:1.5px solid var(--red);border-radius:999px;background:#FFF1C9;color:var(--red);font-size:.72rem;font-weight:700;line-height:1.4}
+.was-price{margin:-4px 0 0;font-size:1rem;color:var(--ink)}
+.was-price s{color:var(--muted);text-decoration-thickness:1.5px}
+.was-note{margin:2px 0 10px;font-size:.8rem;color:var(--muted)}
 """
 
 
@@ -1788,6 +1828,24 @@ JS = r"""(function () {
         apply();
       });
     });
+    // "Biggest saving" puts products whose retailer gives a higher earlier price first, biggest
+    // difference first; "Recommended" restores the page's own order.
+    var pageSort = document.getElementById('page-sort');
+    if (pageSort) {
+      grids.forEach(function (grid) {
+        Array.prototype.forEach.call(grid.children, function (li, i) { li.dataset.pos = i; });
+      });
+      pageSort.addEventListener('change', function () {
+        grids.forEach(function (grid) {
+          var items = Array.prototype.slice.call(grid.children);
+          items.sort(pageSort.value === 'saving'
+            ? function (a, b) { return (+b.dataset.save || 0) - (+a.dataset.save || 0) || a.dataset.pos - b.dataset.pos; }
+            : function (a, b) { return a.dataset.pos - b.dataset.pos; });
+          items.forEach(function (li) { grid.appendChild(li); });
+        });
+        pageSort.classList.toggle('on', !!pageSort.value);
+      });
+    }
     // A link to a category or type (e.g. "See all" on a product page) opens with it chosen.
     var start = decodeURIComponent(location.hash.slice(1));
     if (start && document.querySelector('.type-chip[data-type="' + start + '"]')) { kind = start; section = start.split('--')[0]; }
@@ -1882,13 +1940,14 @@ JS = r"""(function () {
   var more = document.getElementById('more'), tries = document.getElementById('tries');
   var filters = document.querySelectorAll('.filter');
   var ORDER = { gold: 0, silver: 1, bronze: 2 }, NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
-  var GENDERS = ['women', 'men', 'unisex', 'unspecified'];
+  var GENDERS = ['women', 'men', 'kids', 'unisex', 'unspecified'];
   var PAGE = 48, products = [], shown = PAGE;
   var params = new URLSearchParams(location.search);
   var state = {
     q: params.get('q') || '',
     tiers: (params.get('tier') || '').split(',').filter(function (t) { return t in ORDER; }),
     direct: params.get('direct') === '1',
+    sale: params.get('sale') === '1',
     genders: (params.get('for') || '').split(',').filter(function (x) { return GENDERS.indexOf(x) !== -1; }),
     sort: params.get('sort') || 'most_british'
   };
@@ -1910,7 +1969,7 @@ JS = r"""(function () {
       NAMES[p.m] + ' medal rating"><use href="#medal-' + p.m + '"/></svg>' + NAMES[p.m] + '</span>' +
       (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
       '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
-      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + '</span><span class="origin">' + esc(p.o) + '</span>' +
+      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
       '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a></li>';
   }
   function syncUrl() {
@@ -1918,6 +1977,7 @@ JS = r"""(function () {
     if (state.q) u.set('q', state.q);
     if (state.tiers.length) u.set('tier', state.tiers.join(','));
     if (state.direct) u.set('direct', '1');
+    if (state.sale) u.set('sale', '1');
     if (state.genders.length) u.set('for', state.genders.join(','));
     if (state.sort !== 'most_british') u.set('sort', state.sort);
     var qs = u.toString();
@@ -1930,10 +1990,11 @@ JS = r"""(function () {
     });
     function inName(p) { var t = p.t.toLowerCase(); return words.every(function (w) { return t.indexOf(w) !== -1; }) ? 1 : 0; }
     var counts = { gold: 0, silver: 0, bronze: 0 };
-    var forCounts = { women: 0, men: 0, unisex: 0, unspecified: 0 };
-    matched.forEach(function (p) { counts[p.m]++; forCounts[p.g || 'unspecified']++; });
+    var forCounts = { women: 0, men: 0, kids: 0, unisex: 0, unspecified: 0 };
+    var saleCount = 0;
+    matched.forEach(function (p) { counts[p.m]++; forCounts[p.g || 'unspecified']++; if (p.w) saleCount++; });
     var out = matched.filter(function (p) {
-      return (!state.tiers.length || state.tiers.indexOf(p.m) !== -1) && (!state.direct || p.d) &&
+      return (!state.tiers.length || state.tiers.indexOf(p.m) !== -1) && (!state.direct || p.d) && (!state.sale || p.w) &&
         (!state.genders.length || state.genders.indexOf(p.g || 'unspecified') !== -1);
     });
     var by = {
@@ -1941,6 +2002,8 @@ JS = r"""(function () {
       most_british: function (a, b) { return inName(b) - inName(a) || ORDER[a.m] - ORDER[b.m] || a.p - b.p; },
       price_asc: function (a, b) { return a.p - b.p; },
       price_desc: function (a, b) { return b.p - a.p; },
+      // Biggest saving between the retailer's was-price and today's price; products not on sale last.
+      saving: function (a, b) { return (b.sv || 0) - (a.sv || 0) || ORDER[a.m] - ORDER[b.m] || a.p - b.p; },
       name_asc: function (a, b) { return a.t.localeCompare(b.t); },
       name_desc: function (a, b) { return b.t.localeCompare(a.t); }
     };
@@ -1948,11 +2011,12 @@ JS = r"""(function () {
     var active = [];
     filters.forEach(function (f) {
       var on = f.dataset.tier ? state.tiers.indexOf(f.dataset.tier) !== -1
-        : f.dataset.gender ? state.genders.indexOf(f.dataset.gender) !== -1 : state.direct;
+        : f.dataset.gender ? state.genders.indexOf(f.dataset.gender) !== -1
+        : f.dataset.sale ? state.sale : state.direct;
       f.setAttribute('aria-pressed', on);
       if (on) active.push({ label: f.dataset.label, remove: function () { f.click(); } });
       var n = f.querySelector('.n');
-      if (n) n.textContent = f.dataset.tier ? counts[f.dataset.tier] : forCounts[f.dataset.gender];
+      if (n) n.textContent = f.dataset.tier ? counts[f.dataset.tier] : f.dataset.sale ? saleCount : forCounts[f.dataset.gender];
     });
     kicker.textContent = state.q ? 'Results for "' + state.q + '"' : 'All British finds';
     countEl.textContent = out.length + (out.length === 1 ? ' result' : ' results');
@@ -1961,7 +2025,7 @@ JS = r"""(function () {
     empty.hidden = out.length > 0;
     more.hidden = out.length <= shown;
     sheetUI.update(active, out.length, function () {
-      state.tiers = []; state.genders = []; state.direct = false; change();
+      state.tiers = []; state.genders = []; state.direct = false; state.sale = false; change();
     });
     syncUrl();
   }
@@ -1977,7 +2041,7 @@ JS = r"""(function () {
       if (set) {
         var i = set.indexOf(value);
         if (i === -1) set.push(value); else set.splice(i, 1);
-      } else { state.direct = !state.direct; }
+      } else if (f.dataset.sale) { state.sale = !state.sale; } else { state.direct = !state.direct; }
       change();
     });
   });
@@ -1985,7 +2049,7 @@ JS = r"""(function () {
     b.addEventListener('click', function () { input.value = b.textContent; input.dispatchEvent(new Event('input')); });
   });
   document.getElementById('reset').addEventListener('click', function () {
-    state.tiers = []; state.genders = []; state.direct = false; input.value = ''; input.dispatchEvent(new Event('input'));
+    state.tiers = []; state.genders = []; state.direct = false; state.sale = false; input.value = ''; input.dispatchEvent(new Event('input'));
   });
   more.addEventListener('click', function () { shown += PAGE; render(); });
 
