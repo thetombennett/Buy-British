@@ -214,6 +214,24 @@
         apply();
       });
     });
+    // "Biggest saving" puts products whose retailer gives a higher earlier price first, biggest
+    // difference first; "Recommended" restores the page's own order.
+    var pageSort = document.getElementById('page-sort');
+    if (pageSort) {
+      grids.forEach(function (grid) {
+        Array.prototype.forEach.call(grid.children, function (li, i) { li.dataset.pos = i; });
+      });
+      pageSort.addEventListener('change', function () {
+        grids.forEach(function (grid) {
+          var items = Array.prototype.slice.call(grid.children);
+          items.sort(pageSort.value === 'saving'
+            ? function (a, b) { return (+b.dataset.save || 0) - (+a.dataset.save || 0) || a.dataset.pos - b.dataset.pos; }
+            : function (a, b) { return a.dataset.pos - b.dataset.pos; });
+          items.forEach(function (li) { grid.appendChild(li); });
+        });
+        pageSort.classList.toggle('on', !!pageSort.value);
+      });
+    }
     // A link to a category or type (e.g. "See all" on a product page) opens with it chosen.
     var start = decodeURIComponent(location.hash.slice(1));
     if (start && document.querySelector('.type-chip[data-type="' + start + '"]')) { kind = start; section = start.split('--')[0]; }
@@ -308,13 +326,14 @@
   var more = document.getElementById('more'), tries = document.getElementById('tries');
   var filters = document.querySelectorAll('.filter');
   var ORDER = { gold: 0, silver: 1, bronze: 2 }, NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
-  var GENDERS = ['women', 'men', 'unisex', 'unspecified'];
+  var GENDERS = ['women', 'men', 'kids', 'unisex', 'unspecified'];
   var PAGE = 48, products = [], shown = PAGE;
   var params = new URLSearchParams(location.search);
   var state = {
     q: params.get('q') || '',
     tiers: (params.get('tier') || '').split(',').filter(function (t) { return t in ORDER; }),
     direct: params.get('direct') === '1',
+    sale: params.get('sale') === '1',
     genders: (params.get('for') || '').split(',').filter(function (x) { return GENDERS.indexOf(x) !== -1; }),
     sort: params.get('sort') || 'most_british'
   };
@@ -336,7 +355,7 @@
       NAMES[p.m] + ' medal rating"><use href="#medal-' + p.m + '"/></svg>' + NAMES[p.m] + '</span>' +
       (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
       '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
-      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + '</span><span class="origin">' + esc(p.o) + '</span>' +
+      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
       '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a></li>';
   }
   function syncUrl() {
@@ -344,6 +363,7 @@
     if (state.q) u.set('q', state.q);
     if (state.tiers.length) u.set('tier', state.tiers.join(','));
     if (state.direct) u.set('direct', '1');
+    if (state.sale) u.set('sale', '1');
     if (state.genders.length) u.set('for', state.genders.join(','));
     if (state.sort !== 'most_british') u.set('sort', state.sort);
     var qs = u.toString();
@@ -356,10 +376,11 @@
     });
     function inName(p) { var t = p.t.toLowerCase(); return words.every(function (w) { return t.indexOf(w) !== -1; }) ? 1 : 0; }
     var counts = { gold: 0, silver: 0, bronze: 0 };
-    var forCounts = { women: 0, men: 0, unisex: 0, unspecified: 0 };
-    matched.forEach(function (p) { counts[p.m]++; forCounts[p.g || 'unspecified']++; });
+    var forCounts = { women: 0, men: 0, kids: 0, unisex: 0, unspecified: 0 };
+    var saleCount = 0;
+    matched.forEach(function (p) { counts[p.m]++; forCounts[p.g || 'unspecified']++; if (p.w) saleCount++; });
     var out = matched.filter(function (p) {
-      return (!state.tiers.length || state.tiers.indexOf(p.m) !== -1) && (!state.direct || p.d) &&
+      return (!state.tiers.length || state.tiers.indexOf(p.m) !== -1) && (!state.direct || p.d) && (!state.sale || p.w) &&
         (!state.genders.length || state.genders.indexOf(p.g || 'unspecified') !== -1);
     });
     var by = {
@@ -367,6 +388,8 @@
       most_british: function (a, b) { return inName(b) - inName(a) || ORDER[a.m] - ORDER[b.m] || a.p - b.p; },
       price_asc: function (a, b) { return a.p - b.p; },
       price_desc: function (a, b) { return b.p - a.p; },
+      // Biggest saving between the retailer's was-price and today's price; products not on sale last.
+      saving: function (a, b) { return (b.sv || 0) - (a.sv || 0) || ORDER[a.m] - ORDER[b.m] || a.p - b.p; },
       name_asc: function (a, b) { return a.t.localeCompare(b.t); },
       name_desc: function (a, b) { return b.t.localeCompare(a.t); }
     };
@@ -374,11 +397,12 @@
     var active = [];
     filters.forEach(function (f) {
       var on = f.dataset.tier ? state.tiers.indexOf(f.dataset.tier) !== -1
-        : f.dataset.gender ? state.genders.indexOf(f.dataset.gender) !== -1 : state.direct;
+        : f.dataset.gender ? state.genders.indexOf(f.dataset.gender) !== -1
+        : f.dataset.sale ? state.sale : state.direct;
       f.setAttribute('aria-pressed', on);
       if (on) active.push({ label: f.dataset.label, remove: function () { f.click(); } });
       var n = f.querySelector('.n');
-      if (n) n.textContent = f.dataset.tier ? counts[f.dataset.tier] : forCounts[f.dataset.gender];
+      if (n) n.textContent = f.dataset.tier ? counts[f.dataset.tier] : f.dataset.sale ? saleCount : forCounts[f.dataset.gender];
     });
     kicker.textContent = state.q ? 'Results for "' + state.q + '"' : 'All British finds';
     countEl.textContent = out.length + (out.length === 1 ? ' result' : ' results');
@@ -387,7 +411,7 @@
     empty.hidden = out.length > 0;
     more.hidden = out.length <= shown;
     sheetUI.update(active, out.length, function () {
-      state.tiers = []; state.genders = []; state.direct = false; change();
+      state.tiers = []; state.genders = []; state.direct = false; state.sale = false; change();
     });
     syncUrl();
   }
@@ -403,7 +427,7 @@
       if (set) {
         var i = set.indexOf(value);
         if (i === -1) set.push(value); else set.splice(i, 1);
-      } else { state.direct = !state.direct; }
+      } else if (f.dataset.sale) { state.sale = !state.sale; } else { state.direct = !state.direct; }
       change();
     });
   });
@@ -411,7 +435,7 @@
     b.addEventListener('click', function () { input.value = b.textContent; input.dispatchEvent(new Event('input')); });
   });
   document.getElementById('reset').addEventListener('click', function () {
-    state.tiers = []; state.genders = []; state.direct = false; input.value = ''; input.dispatchEvent(new Event('input'));
+    state.tiers = []; state.genders = []; state.direct = false; state.sale = false; input.value = ''; input.dispatchEvent(new Event('input'));
   });
   more.addEventListener('click', function () { shown += PAGE; render(); });
 

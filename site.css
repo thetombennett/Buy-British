@@ -193,6 +193,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .filters+h2{margin:40px 0 16px}
 .empty{text-align:center;padding:48px 16px}
 #more{border:0;cursor:pointer;font:inherit;font-weight:700;margin-top:28px}
+#more[hidden]{display:none}
 #reset{border:0;cursor:pointer;font:inherit;font-weight:700}
 .product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .product-image{background:var(--tile);border-radius:var(--radius);aspect-ratio:1/1;overflow:hidden;position:sticky;top:20px}
@@ -337,3 +338,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .report-link{font-size:.85rem;margin-top:4px}
 .report-link a{color:var(--muted)}
+
+.chip-sale{background:var(--gold-bg,#FFF1C9);color:var(--red) !important;border-color:var(--red) !important;padding:3px 11px !important;box-shadow:2px 2px 0 var(--red) !important}
+.sale-tag{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 8px;border:1.5px solid var(--red);border-radius:999px;background:#FFF1C9;color:var(--red);font-size:.72rem;font-weight:700;line-height:1.4}
+.was-price{margin:-4px 0 0;font-size:1rem;color:var(--ink)}
+.was-price s{color:var(--muted);text-decoration-thickness:1.5px}
+.was-note{margin:2px 0 10px;font-size:.8rem;color:var(--muted)}
