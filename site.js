@@ -349,16 +349,7 @@
     });
   }
   function money(p) { return '£' + p.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function card(p) {
-    return '<li class="card" data-g="' + p.g + '"><a href="p/' + p.s + '.html">' +
-      '<div class="thumb"><img src="' + esc(p.i) + '" alt="' + esc(p.t) + '" loading="lazy" width="480" height="600">' +
-      '<span class="chips"><span class="chip chip-' + p.m + '"><svg class="medal" width="20" height="23" role="img" aria-label="' +
-      NAMES[p.m] + ' medal rating"><use href="#medal-' + p.m + '"/></svg>' + NAMES[p.m] + '</span>' +
-      (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
-      '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
-      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <s class="was">' + money(p.w) + '</s> <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
-      '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a></li>';
-  }
+  function card(p) { return window.bbCard(p, ''); }
   function syncUrl() {
     var u = new URLSearchParams();
     if (state.q) u.set('q', state.q);
@@ -411,6 +402,7 @@
     countEl.textContent = out.length + (out.length === 1 ? ' result' : ' results');
     tries.hidden = !!state.q;
     list.innerHTML = out.slice(0, shown).map(card).join('');
+    if (window.bbSaved) window.bbSaved.mark(list);
     empty.hidden = out.length > 0;
     more.hidden = out.length <= shown;
     sheetUI.update(active, out.length, function () {
@@ -536,3 +528,284 @@
   }); });
   render();
 })();
+
+// ---------------------------------------------------------------- shared tile builder
+(function () {
+  var NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(p) { return '£' + (+p).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  window.bbEsc = esc; window.bbMoney = money; window.bbSlug = slug; window.bbTierName = NAMES;
+  window.bbMedal = function (m, size) {
+    size = size || 20;
+    return '<svg class="medal" width="' + size + '" height="' + Math.round(size * 1.15) + '" role="img" aria-label="' + NAMES[m] +
+      ' medal rating"><use href="#medal-' + m + '"/></svg>';
+  };
+  // p uses the products.json fields: s slug, t title, b brand, r shop, o origin, m medal, d direct, p price,
+  // v varies, w was-price, i image, id product key, pg page, sc section.
+  window.bbCard = function (p, root, extra) {
+    root = root || '';
+    return '<li class="card' + (extra || '') + '" data-id="' + esc(p.id) + '" data-pr="' + p.p + '"' + (p.w ? ' data-w="' + p.w + '"' : '') +
+      ' data-g="' + esc(p.g || '') + '" data-m="' + p.m + '" data-p="' + esc(p.pg || '') + '" data-sc="' + esc(p.sc || '') + '">' +
+      '<a href="' + root + esc(p.u || ('p/' + p.s + '.html')) + '">' +
+      '<div class="thumb"><img src="' + esc(p.i) + '" alt="' + esc(p.t) + '" loading="lazy" width="480" height="600">' +
+      '<span class="chips"><span class="chip chip-' + p.m + '">' + window.bbMedal(p.m) + NAMES[p.m] + '</span>' +
+      (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
+      '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
+      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <s class="was">' + money(p.w) + '</s> <span class="sale-tag">Sale</span>' : '') +
+      '</span>' + (p.o ? '<span class="origin">' + esc(p.o) + '</span>' : '') +
+      '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a>' +
+      '<button type="button" class="fav" aria-pressed="false" aria-label="Save ' + esc(p.t) + '"><svg width="20" height="20" aria-hidden="true"><use href="#heart"/></svg></button></li>';
+  };
+})();
+
+// ---------------------------------------------------------------- saved products and followed brands
+// Stored on this device only, in localStorage under one versioned key. Shape (ready to sync to an
+// account later: every change carries a time, and removals are kept as tombstones):
+//   { v: 1,
+//     items:   { "product:<key>": { at: ISO time saved, snap: {t,b,r,m,p,w,v,i,u,pg,sc} },
+//                "brand:<slug>" | "shop:<slug>": { at, snap: {n, m, u} } },
+//     removed: { "<same keys>": ISO time removed },
+//     lastVisit, prevVisit: ISO times of My Shop visits (for "New from your brands") }
+// Product keys come from build_site.product_key (merchant + feed brand + product name, hashed), so
+// they survive the daily rebuild. If storage is blocked, everything still works for the page.
+(function () {
+  var KEY = 'buybritish.saved.v1', data = null, blocked = false;
+  function fresh() { return { v: 1, items: {}, removed: {} }; }
+  function load() {
+    if (data) return data;
+    try { data = JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { blocked = true; data = null; }
+    if (!data || data.v !== 1 || typeof data.items !== 'object') data = fresh();
+    if (!data.removed) data.removed = {};
+    return data;
+  }
+  function save() {
+    var cutoff = Date.now() - 180 * 864e5;  // tombstones are only needed until a sync; keep six months
+    Object.keys(data.removed).forEach(function (k) { if (Date.parse(data.removed[k]) < cutoff) delete data.removed[k]; });
+    try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { blocked = true; }
+  }
+  function has(k) { return !!load().items[k]; }
+  function set(k, on, snap) {
+    var d = load(), now = new Date().toISOString();
+    if (on) { d.items[k] = { at: now, snap: snap || {} }; delete d.removed[k]; }
+    else if (d.items[k]) { delete d.items[k]; d.removed[k] = now; }
+    save(); refresh();
+  }
+  function tileSnap(li) {
+    var q = function (sel) { var el = li.querySelector(sel); return el ? el.textContent.trim() : ''; };
+    var img = li.querySelector('img'), a = li.querySelector('a');
+    var href = a ? a.getAttribute('href').replace(/^(\.\.\/)+/, '') : '';
+    return { t: q('.name'), b: q('.brand'), r: q('.strip span'), m: li.dataset.m, p: +li.dataset.pr || 0, w: +li.dataset.w || 0,
+             v: /^From /.test(q('.price')) ? 1 : 0, i: img ? img.getAttribute('src') : '', u: href, pg: li.dataset.p || '', sc: li.dataset.sc || '' };
+  }
+  function mark(root) {
+    (root || document).querySelectorAll('.card[data-id] > .fav').forEach(function (b) {
+      b.setAttribute('aria-pressed', has('product:' + b.parentNode.dataset.id));
+    });
+    (root || document).querySelectorAll('.save-row[data-id] .fav').forEach(function (b) {
+      var on = has('product:' + b.closest('.save-row').dataset.id);
+      b.setAttribute('aria-pressed', on);
+      var t = b.querySelector('.fav-text'); if (t) t.textContent = on ? 'Saved' : 'Save';
+    });
+    (root || document).querySelectorAll('.follow[data-follow]').forEach(function (b) {
+      var on = has(b.dataset.follow);
+      b.setAttribute('aria-pressed', on);
+      b.textContent = on ? 'Following' : 'Follow';
+    });
+  }
+  function count() { return Object.keys(load().items).length; }
+  function refresh() {
+    mark();
+    var n = count();
+    document.querySelectorAll('.nav-count').forEach(function (el) { el.textContent = n; el.hidden = !n; });
+    document.querySelectorAll('.nav-myshop').forEach(function (a) {
+      a.setAttribute('aria-label', 'My Shop' + (n ? ', ' + n + ' saved' : ''));
+    });
+    if (window.bbMyShop) window.bbMyShop();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fav, .follow');
+    if (!b) return;
+    e.preventDefault();
+    if (b.classList.contains('follow')) {
+      set(b.dataset.follow, !has(b.dataset.follow), { n: b.dataset.name, m: b.dataset.m, u: b.dataset.u });
+      return;
+    }
+    var row = b.closest('.save-row'), li = b.closest('.card[data-id]');
+    if (row) {
+      var snap = {}; try { snap = JSON.parse(row.dataset.snap); } catch (err) {}
+      set('product:' + row.dataset.id, !has('product:' + row.dataset.id), snap);
+    } else if (li) {
+      set('product:' + li.dataset.id, !has('product:' + li.dataset.id), tileSnap(li));
+    }
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { data = null; refresh(); } });
+  window.bbSaved = { load: load, save: save, has: has, set: set, mark: mark, count: count, blocked: function () { load(); return blocked; } };
+  refresh();
+})();
+
+// ---------------------------------------------------------------- My Shop
+(function () {
+  var full = document.getElementById('ms-full');
+  if (!full) return;
+  var S = window.bbSaved, esc = window.bbEsc, slug = window.bbSlug;
+  var products = null, byId = {}, brands = {}, promos = [], ready = false;
+  var SHOW = 8, shownSale = SHOW, shownNew = SHOW;
+  var d = S.load(), now = Date.now();
+  // A visit starts when My Shop is opened more than an hour after the last time.
+  if (!d.lastVisit || now - Date.parse(d.lastVisit) > 36e5) { d.prevVisit = d.lastVisit || null; }
+  d.lastVisit = new Date(now).toISOString();
+  S.save();
+  if (S.blocked()) document.getElementById('ms-blocked').hidden = false;
+  var sortEl = document.getElementById('ms-sort'), shopEl = document.getElementById('ms-shop');
+
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  Promise.all([getJSON('products.json'), getJSON('brands.json'), getJSON('promotions.json').catch(function () { return []; })])
+    .then(function (res) {
+      products = res[0];
+      products.forEach(function (p) { if (!byId[p.id]) byId[p.id] = p; });
+      products = Object.keys(byId).map(function (k) { return byId[k]; });
+      res[1].forEach(function (b) { brands[b.k] = b; });
+      promos = res[2];
+      ready = true; render();
+    })
+    .catch(function () { document.getElementById('ms-loading').textContent = 'My Shop could not load. Please refresh the page.'; });
+
+  function followKeysOf(p) { return ['brand:' + slug(p.b), 'shop:' + slug(p.r)]; }
+  function ukDay(iso) {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(iso)); }
+    catch (e) { return iso.slice(0, 10); }
+  }
+  function endsText(e) {
+    if (!e) return 'No end date given';
+    var t0 = Date.parse(ukDay(new Date().toISOString()) + 'T00:00:00Z'), days = Math.round((Date.parse(e + 'T00:00:00Z') - t0) / 864e5);
+    if (days < 0) return '';
+    return days === 0 ? 'Ends today' : days === 1 ? 'Ends tomorrow' : days <= 14 ? 'Ends in ' + days + ' days'
+      : 'Ends ' + new Date(e + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
+  function promoCard(p) {
+    var ends = endsText(p.e);
+    if (p.e && !ends) return '';
+    return '<li class="promo"><p class="promo-shop">' + esc(p.r) + '</p><p class="promo-title">' + esc(p.t) + '</p>' +
+      (p.d && p.d.toLowerCase().indexOf(p.t.toLowerCase()) !== 0 ? '<p class="promo-desc">' + esc(p.d) + '</p>' : '') +
+      '<p class="promo-meta"><span class="ends' + (/today|tomorrow|in [1-3] days/.test(ends) ? ' soon' : '') + '">' + esc(ends) + '</span></p>' +
+      (p.x ? '<p class="promo-note">Offer from ' + esc(p.r) + ', which also sells brands without a medal rating. Look for the medal rating on each product.</p>' : '') +
+      (p.u ? '<a class="btn btn-navy promo-btn" href="' + esc(p.u) + '" rel="sponsored noopener" target="_blank">See the offer at ' + esc(p.r) + '</a>' : '') + '</li>';
+  }
+  function merchantTile(k, b, snap, follow) {
+    b = b || { n: snap.n, m: snap.m || 'silver', c: 0, s: 0, u: snap.u || '' };
+    var gone = !brands[k];
+    return '<li class="ms-merchant' + (gone ? ' is-gone' : '') + '"><a href="' + esc(b.u) + '">' +
+      (b.l ? '<img src="logos/' + esc(k.split(':')[1]) + '.webp" alt="" width="56" height="56" loading="lazy">' : '<span class="ms-mono">' + esc((b.n || '?').charAt(0)) + '</span>') +
+      '<span class="ms-mname">' + esc(b.n) + '</span>' +
+      '<span class="chip chip-' + b.m + '">' + window.bbMedal(b.m, 18) + window.bbTierName[b.m] + '</span>' +
+      '<span class="ms-mcount">' + (gone ? 'No products listed right now' : b.c + ' product' + (b.c === 1 ? '' : 's') + (b.shop ? ' · shop' : '')) + '</span>' +
+      (b.s ? '<span class="sale-tag">On sale</span>' : '') + '</a>' +
+      '<button type="button" class="follow follow-sm" data-follow="' + esc(k) + '" data-name="' + esc(b.n) + '" data-m="' + esc(b.m) + '" data-u="' + esc(b.u) + '" aria-pressed="' + (follow ? 'true' : 'false') + '">' + (follow ? 'Following' : 'Follow') + '</button></li>';
+  }
+  function similar(snap) {
+    var pool = products.filter(function (p) { return p.pg === snap.pg && p.sc === snap.sc; });
+    if (pool.length < 4) pool = pool.concat(products.filter(function (p) { return p.pg === snap.pg && p.sc !== snap.sc; }));
+    var rank = { gold: 0, silver: 1, bronze: 2 };
+    return pool.sort(function (a, b) { return rank[a.m] - rank[b.m] || Math.abs(a.p - snap.p) - Math.abs(b.p - snap.p); }).slice(0, 4);
+  }
+
+  window.bbMyShop = function () { if (ready) render(); };
+  function render() {
+    document.getElementById('ms-loading').hidden = true;
+    var items = S.load().items, keys = Object.keys(items);
+    var savedKeys = keys.filter(function (k) { return k.indexOf('product:') === 0; });
+    var followKeys = keys.filter(function (k) { return k.indexOf('brand:') === 0 || k.indexOf('shop:') === 0; });
+    var empty = !keys.length;
+    document.getElementById('ms-empty').hidden = !empty;
+    full.hidden = empty;
+    if (empty) {
+      var list = Object.keys(brands).map(function (k) { return brands[k]; }).filter(function (b) { return !b.shop; });
+      var pick = [];
+      ['gold', 'silver'].forEach(function (t) {
+        pick = pick.concat(list.filter(function (b) { return b.m === t; }).sort(function (a, b) { return b.c - a.c; }).slice(0, t === 'gold' ? 4 : 2));
+      });
+      document.getElementById('ms-suggest').innerHTML = pick.map(function (b) { return merchantTile(b.k, b, null, false); }).join('');
+      return;
+    }
+    var follows = {}; followKeys.forEach(function (k) { follows[k] = 1; });
+    var isFollowed = function (p) { return followKeysOf(p).some(function (k) { return follows[k]; }); };
+
+    // On sale now: saved products with a was-price today, then followed brands' reduced products.
+    var saleSeen = {}, sale = [];
+    savedKeys.forEach(function (k) { var p = byId[k.slice(8)]; if (p && p.w) { sale.push(p); saleSeen[p.id] = 1; } });
+    products.filter(function (p) { return p.w && !saleSeen[p.id] && isFollowed(p); })
+      .sort(function (a, b) { return (b.sv || 0) - (a.sv || 0); }).forEach(function (p) { sale.push(p); });
+    var myPromos = promos.filter(function (p) { return p.k.some(function (k) { return follows[k]; }); }).map(promoCard).join('');
+    document.getElementById('ms-promos').innerHTML = myPromos;
+    document.getElementById('ms-promos').hidden = !myPromos;
+    document.getElementById('ms-sale-grid').innerHTML = sale.slice(0, shownSale).map(function (p) { return window.bbCard(p, ''); }).join('');
+    document.getElementById('ms-sale-more').hidden = sale.length <= shownSale;
+    document.getElementById('ms-sale').hidden = !sale.length && !myPromos;
+
+    // New from your brands: first listed after the previous visit.
+    var prev = S.load().prevVisit, fresh = [];
+    if (prev && followKeys.length) {
+      var since = ukDay(prev);
+      fresh = products.filter(function (p) { return p.f && p.f > since && isFollowed(p); })
+        .sort(function (a, b) { return a.f < b.f ? 1 : a.f > b.f ? -1 : 0; });
+      document.getElementById('ms-new-since').textContent = 'Since your last visit on ' +
+        new Date(prev).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    }
+    document.getElementById('ms-new-grid').innerHTML = fresh.slice(0, shownNew).map(function (p) { return window.bbCard(p, ''); }).join('');
+    document.getElementById('ms-new-more').hidden = fresh.length <= shownNew;
+    document.getElementById('ms-new').hidden = !fresh.length;
+
+    // Your saved products: today's details where the product is still listed, the snapshot where not.
+    var live = [], gone = [];
+    savedKeys.forEach(function (k) {
+      var id = k.slice(8), it = items[k], p = byId[id];
+      if (p) live.push({ p: p, at: it.at }); else gone.push({ id: id, s: it.snap || {}, at: it.at });
+    });
+    var shops = {}; live.forEach(function (x) { shops[x.p.r] = 1; }); gone.forEach(function (x) { if (x.s.r) shops[x.s.r] = 1; });
+    var cur = shopEl.value;
+    shopEl.innerHTML = '<option value="">All merchants</option>' + Object.keys(shops).sort().map(function (r) {
+      return '<option value="' + esc(r) + '"' + (r === cur ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('');
+    if (cur && !shops[cur]) shopEl.value = '';
+    var f = shopEl.value;
+    var by = {
+      recent: function (a, b) { return a.at < b.at ? 1 : -1; },
+      price_asc: function (a, b) { return a.p.p - b.p.p; },
+      price_desc: function (a, b) { return b.p.p - a.p.p; },
+      saving: function (a, b) { return (b.p.sv || 0) - (a.p.sv || 0) || (a.at < b.at ? 1 : -1); }
+    };
+    var shown = live.filter(function (x) { return !f || x.p.r === f; }).sort(by[sortEl.value] || by.recent);
+    document.getElementById('ms-saved-grid').innerHTML = shown.map(function (x) { return window.bbCard(x.p, ''); }).join('');
+    document.getElementById('ms-gone').innerHTML = gone.filter(function (x) { return !f || x.s.r === f; }).map(function (x) {
+      var sim = similar(x.s);
+      return '<div class="ms-gone-item"><div class="ms-gone-card">' +
+        (x.s.i ? '<img src="' + esc(x.s.i) + '" alt="" width="96" height="120" loading="lazy">' : '') +
+        '<div><p class="brand">' + esc(x.s.b || '') + '</p><p class="ms-gone-name">' + esc(x.s.t || 'Saved product') + '</p>' +
+        '<p class="ms-gone-status">No longer available' + (x.s.r ? ' at ' + esc(x.s.r) : '') + '</p>' +
+        '<button type="button" class="text-link ms-remove" data-remove="product:' + esc(x.id) + '">Remove</button></div></div>' +
+        (sim.length ? '<p class="kicker">Similar British products</p><ul class="grid ms-similar">' + sim.map(function (p) { return window.bbCard(p, ''); }).join('') + '</ul>' : '') +
+        '</div>';
+    }).join('');
+    document.getElementById('ms-saved-count').textContent = savedKeys.length + ' saved';
+    document.getElementById('ms-saved').hidden = !savedKeys.length;
+
+    // Your merchants
+    document.getElementById('ms-merchants').innerHTML = followKeys.sort(function (a, b) { return items[a].at < items[b].at ? 1 : -1; })
+      .map(function (k) { return merchantTile(k, brands[k], items[k].snap || {}, true); }).join('');
+    document.getElementById('ms-follows').hidden = !followKeys.length;
+    S.mark(full);
+  }
+  sortEl.addEventListener('change', render);
+  shopEl.addEventListener('change', render);
+  document.getElementById('ms-sale-more').addEventListener('click', function () { shownSale += 24; render(); });
+  document.getElementById('ms-new-more').addEventListener('click', function () { shownNew += 24; render(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-remove]');
+    if (b) { S.set(b.dataset.remove, false); }
+  });
+})();
+
