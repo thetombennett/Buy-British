@@ -1,0 +1,45 @@
+name: Sale price check (review branch only)
+
+# Temporary: runs only on the sale-prices review branch. It downloads today's feeds with the new
+# was-price columns, builds the database and commits pipeline/sale_report.md to this branch.
+# It does not publish the website or touch the app database. Delete before merging.
+on:
+  push:
+    branches: [sale-prices]
+    paths-ignore: ["pipeline/sale_report.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - name: Download feeds
+        env:
+          AWIN_FEEDLIST_URL: ${{ secrets.AWIN_FEEDLIST_URL }}
+        run: |
+          printf '%s' "$AWIN_FEEDLIST_URL" > awin_feedlist_url.txt
+          python fetch_feeds.py --force
+      - name: Build database (with brand-direct shops)
+        run: python import.py 'feeds/*.csv' buybritish.db
+      - name: Sale report
+        run: python sale_report.py buybritish.db 'feeds/*.csv' > sale_report.md && cat sale_report.md
+      - name: Commit report to this branch
+        run: |
+          cd ..
+          git config user.name "BuyBritish"
+          git config user.email "hello@buybritish.co"
+          git add pipeline/sale_report.md
+          git diff --cached --quiet || git commit -q -m "Sale price report $(date -u +%Y-%m-%d) [skip ci]"
+          git push

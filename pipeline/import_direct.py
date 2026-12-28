@@ -234,11 +234,19 @@ def import_brand(cur, key, brand, now, infer_gender=None, normalize_title=None):
             except (KeyError, TypeError, ValueError):
                 continue
             variant_url = f"{product_url}?variant={v['id']}"
+            # Shopify's compare_at_price is the shop's own "was" price for a variant on sale.
+            try:
+                compare = float(v.get("compare_at_price") or 0) or None
+            except (TypeError, ValueError):
+                compare = None
+            was = None
+            if compare and compare > price and (compare - price) / compare <= 0.90:
+                was = round(compare, 2)
             cur.execute(
-                "INSERT INTO offer (product_id, merchant_id, feed_item_id, item_price_gbp, delivery_price_gbp, "
-                "total_price_gbp, availability, condition, affiliate_url, product_url, last_seen_at) "
-                "VALUES (?, ?, ?, ?, NULL, NULL, ?, 'new', ?, ?, ?)",
-                (product_id, merchant_id, str(v["id"]), price,
+                "INSERT INTO offer (product_id, merchant_id, feed_item_id, item_price_gbp, was_price_gbp, "
+                "delivery_price_gbp, total_price_gbp, availability, condition, affiliate_url, product_url, last_seen_at) "
+                "VALUES (?, ?, ?, ?, ?, NULL, NULL, ?, 'new', ?, ?, ?)",
+                (product_id, merchant_id, str(v["id"]), price, was,
                  "in_stock" if v.get("available") else "out_of_stock",
                  link_for(brand, variant_url), variant_url, now),
             )

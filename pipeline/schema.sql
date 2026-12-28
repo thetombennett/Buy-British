@@ -39,6 +39,12 @@ CREATE TABLE offer (
     merchant_id             INTEGER NOT NULL REFERENCES merchant(id),
     feed_item_id            TEXT NOT NULL,          -- the "id" column from the feed, merchant's own SKU/variant id
     item_price_gbp          REAL NOT NULL,
+    was_price_gbp           REAL,                   -- the retailer's own earlier price, as THEY supply it
+                                                    -- (Awin product_price_old, Google price during a sale_price,
+                                                    -- Shopify compare_at_price). NULL unless higher than the price
+                                                    -- and the saving is 90% or less. Never calculated by us.
+    rrp_gbp                 REAL,                   -- recommended retail price the retailer supplies (Awin rrp_price),
+                                                    -- same checks; kept apart because an RRP is not a sale price
     delivery_price_gbp      REAL,                   -- NULL = unknown, never treat as 0
     total_price_gbp         REAL,                   -- item + delivery when delivery known, else NULL
     availability            TEXT NOT NULL,           -- in_stock | out_of_stock (feed's own values)

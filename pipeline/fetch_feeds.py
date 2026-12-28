@@ -45,6 +45,10 @@ AWIN_COLUMNS = [
     "category_name", "category_id", "aw_image_url", "currency", "store_price", "delivery_cost",
     "merchant_deep_link", "language", "last_updated", "display_price", "data_feed_id",
     "brand_name", "ean", "mpn", "in_stock", "Fashion:suitable_for",
+    # Reference prices the retailer supplies (Dec 2026). product_price_old is the retailer's own
+    # earlier price ("empty if bigger than or equal to the price", per Awin); rrp_price is the
+    # recommended retail price. saving / savings_percent are only read for the sale report.
+    "product_price_old", "rrp_price", "saving", "savings_percent",
 ]
 
 

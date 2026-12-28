@@ -39,6 +39,48 @@ from datetime import datetime, timezone
 BROKEN_PRODUCT_LINK = re.compile(r"/products/[\d.]+/?$")
 
 
+# REFERENCE ("WAS") PRICES
+# Only a price the retailer itself supplies counts, and only when it is higher than the price
+# the product sells for now. A saving above 90% is treated as a data error and dropped. Nothing
+# is ever calculated or estimated: no supplied price, no was-price.
+MAX_SAVING = 0.90
+
+
+def reference_price(ref, price):
+    """The retailer's reference price if it is usable against the current price, else None."""
+    if ref is None or price is None or ref <= price:
+        return None
+    if (ref - price) / ref > MAX_SAVING:
+        return None
+    return round(ref, 2)
+
+
+def plain_price(raw):
+    """'80', '80.00' or '80.00 GBP' -> 80.0; anything else (blank, 0, other currency) -> None."""
+    m = re.match(r"^\s*([\d]+(?:\.\d+)?)\s*(GBP)?\s*$", raw or "")
+    if not m:
+        return None
+    v = float(m.group(1))
+    return v if v > 0 else None
+
+
+def sale_running(window, now=None):
+    """Google's sale_price_effective_date ('start/end' ISO times): True when now is inside it,
+    or when no window is given."""
+    if not window or "/" not in window:
+        return True
+    now = now or datetime.now(timezone.utc)
+    try:
+        start, end = (datetime.fromisoformat(part.strip().replace("Z", "+00:00")) for part in window.split("/", 1))
+    except ValueError:
+        return True
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+    return start <= now <= end
+
+
 def parse_price(raw: str):
     """'69.00 GBP' -> 69.00. Returns None if missing or non-GBP (flag, don't guess)."""
     if not raw:
@@ -142,13 +184,23 @@ AWIN_CATEGORY_TOP = {
 def read_google_row(row):
     """A row of a Google-format feed -> the fields the importer needs."""
     category_path = row.get("google_product_category", "") or ""
+    # During a sale a Google-format feed gives the regular price in "price" and what the product
+    # sells for now in "sale_price". Then the sale price is the price, and the regular price is
+    # the retailer's was-price.
+    regular = parse_price(row.get("price", ""))
+    sale = parse_price(row["sale_price"]) if (row.get("sale_price") or "").strip() else None
+    price, was = regular, None
+    if sale is not None and regular is not None and sale < regular and sale_running(row.get("sale_price_effective_date")):
+        price, was = sale, reference_price(regular, sale)
     return {
         "advertiser_id": row["advertiser_id"],
         "advertiser_name": row["advertiser_name"],
         "category_path": category_path,
         "category_top": MERCHANT_CATEGORY_TOP.get(str(row["advertiser_id"]).strip())
                         or (category_path.split(">")[0].strip() if category_path else None),
-        "price": parse_price(row.get("price", "")),
+        "price": price,
+        "was_price": was,
+        "rrp": None,
         "gtin": (row.get("gtin") or "").strip(),
         "mpn": (row.get("mpn") or "").strip(),
         "brand": (row.get("brand") or "").strip(),
@@ -201,6 +253,8 @@ def read_awin_row(row):
         "category_top": MERCHANT_CATEGORY_TOP.get(row["merchant_id"].strip())
                         or AWIN_CATEGORY_TOP.get(category_first, category_first),
         "price": price,
+        "was_price": reference_price(plain_price(row.get("product_price_old")), price),
+        "rrp": reference_price(plain_price(row.get("rrp_price")), price),
         "gtin": (row.get("ean") or "").strip(),
         "mpn": (row.get("mpn") or "").strip(),
         "brand": (row.get("brand_name") or "").strip() or row["merchant_name"].strip(),
@@ -366,11 +420,12 @@ def main(feed_paths, db_path: str, with_direct: bool = True):
                 total = price + delivery if delivery is not None else None
 
                 cur.execute(
-                    "INSERT INTO offer (product_id, merchant_id, feed_item_id, item_price_gbp, "
+                    "INSERT INTO offer (product_id, merchant_id, feed_item_id, item_price_gbp, was_price_gbp, rrp_gbp, "
                     "delivery_price_gbp, total_price_gbp, availability, condition, affiliate_url, "
-                    "product_url, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "product_url, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
-                        product_id, merchant_id, row["feed_item_id"], price, delivery, total,
+                        product_id, merchant_id, row["feed_item_id"], price, row.get("was_price"), row.get("rrp"),
+                        delivery, total,
                         row["availability"], row["condition"],
                         row["affiliate_url"], row["product_url"], now,
                     ),
