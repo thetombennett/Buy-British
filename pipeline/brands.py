@@ -216,6 +216,9 @@ BRANDS = {
                    r"|\b(19|20)\d\d (home|away|goal ?keeper)\b|^scotland$",
     },
     "24469": {
+        # Checked 28 Dec 2026: every product in its feed is its own brand, so its shop-wide
+        # offers can show on the Deals page (see deals.py).
+        "deals_shop_wide": True,
         "name": "Lyle & Scott",
         "tier": "silver",
         "status": "claimed",
@@ -474,6 +477,9 @@ BRANDS = {
     },
 
     "125558": {
+        # Checked 28 Dec 2026: every product in its feed is its own brand, so its shop-wide
+        # offers can show on the Deals page (see deals.py).
+        "deals_shop_wide": True,
         "name": "Hudson",
         "tier": "silver",
         "status": "claimed",
@@ -488,6 +494,9 @@ BRANDS = {
         "exclude": r"gift card|gift voucher|shoe care|polish|insole",
     },
     "123482": {
+        # Checked 28 Dec 2026: every product in its feed is its own brand, so its shop-wide
+        # offers can show on the Deals page (see deals.py).
+        "deals_shop_wide": True,
         "name": "TUSTING",
         "tier": "gold",
         "status": "claimed",
