@@ -288,6 +288,26 @@ def jsonld_product(page):
     return None
 
 
+def jsonld_was_price(offer, price):
+    """The shop's own earlier price from schema.org data: a priceSpecification whose priceType is
+    StrikethroughPrice (Google's marker for a previous price). A ListPrice (a list/RRP price) is not
+    used. Only kept when higher than today's price and the saving is at most 90%."""
+    specs = offer.get("priceSpecification") or []
+    if isinstance(specs, dict):
+        specs = [specs]
+    for spec in specs:
+        if isinstance(spec, dict) and str(spec.get("priceType", "")).rstrip("/").endswith("StrikethroughPrice"):
+            if spec.get("priceCurrency", "GBP") != "GBP":
+                continue
+            try:
+                was = float(spec.get("price"))
+            except (TypeError, ValueError):
+                continue
+            if was > price and (was - price) / was <= 0.90:
+                return round(was, 2)
+    return None
+
+
 def import_jsonld_brand(cur, key, brand, now, infer_gender=None, normalize_title=None):
     """Replace one brand's products, read from its product pages' schema.org data."""
     shop = brand["shop"]
@@ -360,12 +380,14 @@ def import_jsonld_brand(cur, key, brand, now, infer_gender=None, normalize_title
         cur.execute(f"INSERT INTO product ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", vals)
         product_id = cur.lastrowid
         in_stock = "instock" in str(offer.get("availability", "")).lower().replace(" ", "")
+        was = jsonld_was_price(offer, price) if has_column(cur, "offer", "was_price_gbp") else None
         cur.execute(
             "INSERT INTO offer (product_id, merchant_id, feed_item_id, item_price_gbp, delivery_price_gbp, "
-            "total_price_gbp, availability, condition, affiliate_url, product_url, last_seen_at) "
-            "VALUES (?, ?, ?, ?, NULL, NULL, ?, 'new', ?, ?, ?)",
+            "total_price_gbp, availability, condition, affiliate_url, product_url, last_seen_at"
+            + (", was_price_gbp" if was is not None else "") + ") "
+            "VALUES (?, ?, ?, ?, NULL, NULL, ?, 'new', ?, ?, ?" + (", ?" if was is not None else "") + ")",
             (product_id, merchant_id, handle, price, "in_stock" if in_stock else "out_of_stock",
-             link_for(brand, url), url, now),
+             link_for(brand, url), url, now) + ((was,) if was is not None else ()),
         )
         n += 1
     return n, n

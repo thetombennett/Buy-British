@@ -1,0 +1,4 @@
+{
+  "how_to": "Add a deal a merchant sends you directly, or one from another network (Partnerize, Rakuten...). One object per deal in 'deals'. brand: a brand or shop we list in brands.py (its name as shown on the site). title: the offer in the merchant's words, e.g. '30% off kidswear'. description: optional detail. link: where the button goes (use the network's tracking link if there is one). start/end: YYYY-MM-DD; end is the last day of the offer, and the deal disappears the day after. source: optional, e.g. 'partnerize', 'rakuten', 'email'. Don't add deals that need a voucher code unless the code is exclusive to BuyBritish; then put it in exclusive_code. Example: {\"brand\": \"Lakeland Leather\", \"title\": \"Winter sale: up to 50% off coats\", \"link\": \"https://www.lakelandleather.co.uk/sale\", \"start\": \"2026-12-26\", \"end\": \"2027-01-15\", \"source\": \"email\"}",
+  "deals": []
+}

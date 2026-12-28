@@ -1,0 +1,49 @@
+name: Deals check (review branch only)
+
+# Temporary: runs only on the deals review branch. It downloads today's feeds with the new
+# promotions, builds the database and commits pipeline/deals_report.md to this branch.
+# It does not publish the website or touch the app database. Delete before merging.
+on:
+  push:
+    branches: [deals]
+    paths-ignore: ["pipeline/deals_report.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - name: Download feeds
+        env:
+          AWIN_FEEDLIST_URL: ${{ secrets.AWIN_FEEDLIST_URL }}
+        run: |
+          printf '%s' "$AWIN_FEEDLIST_URL" > awin_feedlist_url.txt
+          python fetch_feeds.py --force
+      - name: Download Awin promotions
+        env:
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+        run: python fetch_promotions.py feeds
+      - name: Build database (with brand-direct shops)
+        run: python import.py 'feeds/*.csv' buybritish.db
+      - name: Deals report
+        run: python deals_report.py buybritish.db feeds > deals_report.md && cat deals_report.md
+      - name: Commit report to this branch
+        run: |
+          cd ..
+          git config user.name "BuyBritish"
+          git config user.email "hello@buybritish.co"
+          git add pipeline/deals_report.md
+          git diff --cached --quiet || git commit -q -m "Deals report $(date -u +%Y-%m-%d) [skip ci]"
+          git push
