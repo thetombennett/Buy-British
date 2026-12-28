@@ -586,7 +586,7 @@ def card_html(c, root=""):
     <div class="card-body">
       <span class="brand">{esc(b["name"])}</span>
       <span class="name">{esc(name)}</span>
-      <span class="price">{amount}{SALE_TAG if c.get("was") else ""}</span>
+      <span class="price">{amount}{f' <s class="was">{price(c["was"])}</s>' + SALE_TAG if c.get("was") else ""}</span>
       <span class="origin">{esc(b["origin"])}</span>
       <span class="strip"><span>{esc(b.get("retailer") or b["name"])}</span><b>View ›</b></span>
     </div>
@@ -864,6 +864,8 @@ def promo_card(p, today):
         desc = desc[len(p["title"]):].lstrip(" .:-–")
     if len(desc) > 180:
         desc = desc[:177].rsplit(" ", 1)[0] + "…"
+    mixed = (f'<p class="promo-note">Offer from {esc(p["shop"])}, which also sells brands without a medal rating. '
+             f'Look for the medal rating on each product.</p>') if p.get("mixed") else ""
     code = (f'<p class="promo-code">Code for BuyBritish shoppers: <b>{esc(p["exclusive_code"])}</b></p>'
             if p.get("exclusive_code") else "")
     link = (f'<a class="btn btn-navy promo-btn" href="{esc(p["url"])}" rel="sponsored noopener" target="_blank">'
@@ -871,7 +873,7 @@ def promo_card(p, today):
     return f'''<li class="promo" data-m="{p["tier"]}" data-pct="{p["pct"] or 0}" data-ends="{p["ends"].isoformat() if p["ends"] else ""}">
         <p class="promo-title">{esc(p["title"])}</p>
         {f'<p class="promo-desc">{esc(desc)}</p>' if desc else ""}{code}
-        <p class="promo-meta">{ends_html(p["ends"], today) or "No end date given"}</p>
+        <p class="promo-meta">{ends_html(p["ends"], today) or "No end date given"}</p>{mixed}
         {link}
       </li>'''
 
@@ -1752,6 +1754,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .report-link a{color:var(--muted)}
 
 .chip-sale{background:var(--gold-bg,#FFF1C9);color:var(--red) !important;border-color:var(--red) !important;padding:3px 11px !important;box-shadow:2px 2px 0 var(--red) !important}
+.price s.was{font-family:var(--sans);font-size:.86rem;font-weight:500;color:var(--muted);margin-left:4px;text-decoration-thickness:1.5px}
+.promo-note{font-size:.8rem;color:var(--muted)}
 .sale-tag{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 8px;border:1.5px solid var(--red);border-radius:999px;background:#FFF1C9;color:var(--red);font-size:.72rem;font-weight:700;line-height:1.4}
 .was-price{margin:-4px 0 0;font-size:1rem;color:var(--ink)}
 .was-price s{color:var(--muted);text-decoration-thickness:1.5px}
@@ -2161,7 +2165,7 @@ JS = r"""(function () {
       NAMES[p.m] + ' medal rating"><use href="#medal-' + p.m + '"/></svg>' + NAMES[p.m] + '</span>' +
       (p.d ? '<span class="chip chip-direct">Direct</span>' : '') + '</span></div>' +
       '<div class="card-body"><span class="brand">' + esc(p.b) + '</span><span class="name">' + esc(p.t) + '</span>' +
-      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
+      '<span class="price">' + (p.v ? 'From ' : '') + money(p.p) + (p.w ? ' <s class="was">' + money(p.w) + '</s> <span class="sale-tag">Sale</span>' : '') + '</span><span class="origin">' + esc(p.o) + '</span>' +
       '<span class="strip"><span>' + esc(p.r || p.b) + '</span><b>View ›</b></span></div></a></li>';
   }
   function syncUrl() {
@@ -2374,7 +2378,8 @@ def main():
         files[cfg["file"]], counts[key] = category_page(key, cfg, pages[key], checked)
     import deals
     today = deals.uk_today()
-    promos, skipped, deals_per_source, notes = deals.collect_promotions(args.feeds, today)
+    promos, skipped, deals_per_source, notes = deals.collect_promotions(args.feeds, today,
+                                                                         unrated=deals.unrated_brands(args.db))
     shops = deal_shops(pages, promos)
     files["deals.html"] = deals_page(shops, checked, today)
     files["index.html"] = home_page(pages, counts, checked, offers_strip(shops, today))

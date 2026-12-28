@@ -138,6 +138,7 @@ CREATE TABLE IF NOT EXISTS promotion (
     pct             SMALLINT,               -- biggest "NN%" in its wording, for filters only
     exclusive_code  TEXT                    -- only codes exclusive to BuyBritish
 );
+ALTER TABLE promotion ADD COLUMN IF NOT EXISTS mixed_shop BOOLEAN NOT NULL DEFAULT FALSE;  -- shop also sells unrated brands
 CREATE INDEX IF NOT EXISTS product_shelf_idx ON product (page, subcategory, type);
 CREATE TABLE IF NOT EXISTS meta (
     key     TEXT PRIMARY KEY,
@@ -276,7 +277,7 @@ def deal_data(db_path, feeds_dir=None):
     import deals
     feeds_dir = feeds_dir or Path(__file__).resolve().parent / "feeds"
     rows, _ = site.load(db_path)
-    promos, _, _, _ = deals.collect_promotions(feeds_dir)
+    promos, _, _, _ = deals.collect_promotions(feeds_dir, unrated=deals.unrated_brands(db_path))
     return site.deal_shops(site.group(rows), promos), promos
 
 
@@ -313,11 +314,11 @@ def load(db_path, url):
                     cp.write_row((sh["name"], site.slug(sh["name"]), i, sh["tiers"], site.deal_summary(sh),
                                   len(sh["cards"]), len(sh["promos"]), sh["best"], sh["ends"]))
             with cur.copy("COPY promotion (id, source, shop, tier, brand, title, description, url, starts_on, ends_on, "
-                          "pct, exclusive_code) FROM STDIN") as cp:
+                          "pct, exclusive_code, mixed_shop) FROM STDIN") as cp:
                 for pr in promos:
                     cp.write_row((pr["id"], pr["source"], pr["shop"], pr["tier"], pr["brand"], pr["title"],
                                   pr["description"] or None, pr["url"] or None, pr["starts"], pr["ends"], pr["pct"],
-                                  pr.get("exclusive_code")))
+                                  pr.get("exclusive_code"), bool(pr.get("mixed"))))
             with cur.copy("COPY offer (id, product_id, merchant_name, direct, item_price_gbp, delivery_price_gbp, "
                           "total_price_gbp, availability, affiliate_url, last_seen_at, was_price_gbp, rrp_gbp) FROM STDIN") as cp:
                 for o in offers:

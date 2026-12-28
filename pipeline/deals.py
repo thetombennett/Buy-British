@@ -14,8 +14,9 @@ add it to PROMOTION_SOURCES. The page, the app tables and the report pick it up 
 Rules every promotion passes (in collect_promotions, so a source can't skip them):
   * The merchant must be one we list with a medal rating (a BRANDS entry that is listed).
   * At a shop that also sells brands we haven't rated (multi-brand retailers, or shops whose
-    feed is limited with only_brands), the offer must name a brand we list there, so we never
-    promote a brand without a medal rating.
+    feed is limited with only_brands), an offer that names only brands we don't rate ("20% off
+    Shimano") is left out. Shop-wide offers show, marked mixed so the page can say the shop also
+    sells brands without a medal rating.
   * No voucher codes, unless the merchant marks the code as exclusive to BuyBritish; no sign-up or
     first-order offers (those arrive as codes).
   * Must be a discount: banners for new ranges, payment options, delivery or gift guides are left out.
@@ -207,8 +208,29 @@ DISCOUNT = re.compile(r"\d\s?%|£\s?[\d,]+(\.\d\d)?\s+off|\bsave\b|\bsavings?\b|
 # Offers for signing up or a first order are sent to the shopper as a code, which we don't promote.
 SIGN_UP = re.compile(r"\bfirst (order|purchase|shop)\b|\bsign(ing)? ?up\b|\bsubscribe\b|\bnewsletter\b|\bjoin (club|our|the)\b|\bwelcome offer\b")
 
-def collect_promotions(feeds_dir, today=None, manual_file=MANUAL_FILE):
-    """(promotions ready to show, Counter of skipped by reason, per-source counts, notes)."""
+def unrated_brands(db_path):
+    """{merchant key: brand names in its feed that we don't rate}, to spot offers for those brands."""
+    import sqlite3
+    from brands import brand_for
+    out = {}
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    for mid, brand in con.execute("SELECT DISTINCT m.awin_advertiser_id, p.brand FROM product p "
+                                  "JOIN offer o ON o.product_id = p.id JOIN merchant m ON m.id = o.merchant_id"):
+        b = BRANDS.get(str(mid))
+        name = (brand or "").strip()
+        if not b or len(name) < 3 or name.startswith("http") or brand_for(str(mid), brand, ""):
+            continue
+        if name.lower() in listed_brand_names(b) or name.lower() == shop_name(b).lower():
+            continue
+        out.setdefault(str(mid), set()).add(name)
+    con.close()
+    return out
+
+
+def collect_promotions(feeds_dir, today=None, manual_file=MANUAL_FILE, unrated=None):
+    """(promotions ready to show, Counter of skipped by reason, per-source counts, notes).
+    unrated: unrated_brands(db) — without it, offers naming an unrated brand can't be spotted."""
+    unrated = unrated or {}
     ctx = Context(Path(feeds_dir), today or uk_today(), Path(manual_file))
     shown, skipped, per_source = [], Counter(), Counter()
     seen = set()
@@ -230,14 +252,17 @@ def collect_promotions(feeds_dir, today=None, manual_file=MANUAL_FILE):
                 skipped["not started yet"] += 1
                 continue
             text = f'{p["title"]} {p["description"]}'.lower()
+            p["mixed"] = False
             if not p["brand"] and mixed_shop(b):
                 named = [n for n in listed_brand_names(b) if re.search(r"\b" + re.escape(n) + r"\b", text)]
-                if not named:
-                    skipped["shop-wide offer at a shop that also sells brands we don't list"] += 1
-                    ctx.notes.append(f'Held back, shop-wide offer at a shop that also sells unrated brands: '
-                                     f'{shop_name(b)} [{p["merchant_key"]}]: "{p["title"]}"')
+                others = [n for n in unrated.get(p["merchant_key"], ())
+                          if re.search(r"\b" + re.escape(n.lower()) + r"\b", text)]
+                if others and not named:
+                    skipped["names only brands we don't rate"] += 1
+                    ctx.notes.append(f'Left out, names only brands we don\'t rate ({", ".join(sorted(others)[:3])}): '
+                                     f'{shop_name(b)}: "{p["title"]}"')
                     continue
-                p["brand"] = named[0]
+                p["mixed"] = True
             no_code = re.search(r"\bno (voucher |promo |discount )?(code|voucher)s? (needed|required)\b", text)
             if re.search(r"\b(code|voucher)\b", text) and not no_code and not p["exclusive_code"]:
                 skipped["needs a voucher code"] += 1
