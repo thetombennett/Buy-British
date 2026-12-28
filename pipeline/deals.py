@@ -16,7 +16,9 @@ Rules every promotion passes (in collect_promotions, so a source can't skip them
   * At a shop that also sells brands we haven't rated (multi-brand retailers, or shops whose
     feed is limited with only_brands), the offer must name a brand we list there, so we never
     promote a brand without a medal rating.
-  * No voucher codes, unless the merchant marks the code as exclusive to BuyBritish.
+  * No voucher codes, unless the merchant marks the code as exclusive to BuyBritish; no sign-up or
+    first-order offers (those arrive as codes).
+  * Must be a discount: banners for new ranges, payment options, delivery or gift guides are left out.
   * Must have started and not ended (dates are UK calendar days; an end date is the last day).
   * UK offers only.
 """
@@ -198,6 +200,13 @@ PROMOTION_SOURCES = [awin_source, manual_source]
 
 # ---------------------------------------------------------------- shared rules
 
+# Merchants also post banners that aren't discounts ("Explore the gravel range", "Flexible ways to
+# pay", "New in", gift guides, free delivery). Only offers with a price cut show.
+DISCOUNT = re.compile(r"\d\s?%|£\s?[\d,]+(\.\d\d)?\s+off|\bsave\b|\bsavings?\b|\bsale\b|\breduced\b|\bhalf[- ]price\b|"
+                      r"\b1/2 price\b|\bclearance\b|\bbuy (one|1|\d+),? get\b|\bbogof?\b|\bprice drop|\bdiscount")
+# Offers for signing up or a first order are sent to the shopper as a code, which we don't promote.
+SIGN_UP = re.compile(r"\bfirst (order|purchase|shop)\b|\bsign(ing)? ?up\b|\bsubscribe\b|\bnewsletter\b|\bjoin (club|our|the)\b|\bwelcome offer\b")
+
 def collect_promotions(feeds_dir, today=None, manual_file=MANUAL_FILE):
     """(promotions ready to show, Counter of skipped by reason, per-source counts, notes)."""
     ctx = Context(Path(feeds_dir), today or uk_today(), Path(manual_file))
@@ -232,6 +241,12 @@ def collect_promotions(feeds_dir, today=None, manual_file=MANUAL_FILE):
             no_code = re.search(r"\bno (voucher |promo |discount )?(code|voucher)s? (needed|required)\b", text)
             if re.search(r"\b(code|voucher)\b", text) and not no_code and not p["exclusive_code"]:
                 skipped["needs a voucher code"] += 1
+                continue
+            if SIGN_UP.search(text):
+                skipped["sign-up offer (the discount comes as a code)"] += 1
+                continue
+            if not DISCOUNT.search(text):
+                skipped["not a discount (range launches, payment options, delivery, gift guides)"] += 1
                 continue
             dup = (p["merchant_key"], p["title"].lower(), p["ends"])
             if dup in seen:
