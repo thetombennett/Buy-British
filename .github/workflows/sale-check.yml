@@ -6,7 +6,7 @@ name: Sale price check (review branch only)
 on:
   push:
     branches: [sale-prices]
-    paths-ignore: ["pipeline/sale_report.md", "pipeline/feed_peek.md"]
+    paths-ignore: ["pipeline/sale_report.md"]
   workflow_dispatch:
 
 permissions:
@@ -35,13 +35,11 @@ jobs:
         run: python import.py 'feeds/*.csv' buybritish.db
       - name: Sale report
         run: python sale_report.py buybritish.db 'feeds/*.csv' > sale_report.md && cat sale_report.md
-      - name: Feed peek (British Made Gifts, TUSTING)
-        run: python feed_peek.py 129207 $(python -c "import brands;print(' '.join(k for k,v in brands.BRANDS.items() if v['name'].upper()=='TUSTING'))") > feed_peek.md && cat feed_peek.md
       - name: Commit report to this branch
         run: |
           cd ..
           git config user.name "BuyBritish"
           git config user.email "hello@buybritish.co"
-          git add pipeline/sale_report.md pipeline/feed_peek.md
+          git add pipeline/sale_report.md
           git diff --cached --quiet || git commit -q -m "Sale price report $(date -u +%Y-%m-%d) [skip ci]"
           git push
