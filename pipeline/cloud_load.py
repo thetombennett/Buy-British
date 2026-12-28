@@ -111,6 +111,33 @@ ALTER TABLE product ADD COLUMN IF NOT EXISTS saving_pct SMALLINT;
 ALTER TABLE offer ADD COLUMN IF NOT EXISTS was_price_gbp NUMERIC(10,2);  -- retailer-supplied earlier price
 ALTER TABLE offer ADD COLUMN IF NOT EXISTS rrp_gbp NUMERIC(10,2);        -- recommended retail price; not a sale price
 CREATE INDEX IF NOT EXISTS product_on_sale_idx ON product (on_sale) WHERE on_sale;
+ALTER TABLE product ADD COLUMN IF NOT EXISTS shop TEXT;  -- the shop as the website names it (deal_shop.shop)
+-- Deals (Dec 2026): the website's deals.html as tables. See pipeline/deals.py for the rules.
+CREATE TABLE IF NOT EXISTS deal_shop (
+    shop          TEXT PRIMARY KEY,         -- matches product.shop and promotion.shop
+    slug          TEXT NOT NULL,            -- buybritish.co/deals.html#<slug>
+    position      INTEGER NOT NULL,         -- biggest saving first, as on the website
+    tiers         TEXT[] NOT NULL,          -- medal ratings among its deals, best first
+    summary       TEXT NOT NULL,            -- e.g. "Up to 40% off · Winter sale"
+    sale_items    INTEGER NOT NULL,         -- products with on_sale = true at this shop
+    promotions    INTEGER NOT NULL,
+    best_pct      SMALLINT NOT NULL,        -- for sorting only, never shown as our claim
+    ends_soonest  DATE                      -- earliest promotion end date, NULL if none given
+);
+CREATE TABLE IF NOT EXISTS promotion (
+    id              TEXT PRIMARY KEY,       -- <source>-<source's id>
+    source          TEXT NOT NULL,          -- awin, manual, partnerize, ...
+    shop            TEXT NOT NULL,
+    tier            TEXT NOT NULL,
+    brand           TEXT,                   -- the brand it's for, at shops selling several
+    title           TEXT NOT NULL,          -- the merchant's own wording
+    description     TEXT,
+    url             TEXT,
+    starts_on       DATE,
+    ends_on         DATE,                   -- last day of the offer; gone the day after
+    pct             SMALLINT,               -- biggest "NN%" in its wording, for filters only
+    exclusive_code  TEXT                    -- only codes exclusive to BuyBritish
+);
 CREATE INDEX IF NOT EXISTS product_shelf_idx ON product (page, subcategory, type);
 CREATE TABLE IF NOT EXISTS meta (
     key     TEXT PRIMARY KEY,
@@ -128,7 +155,7 @@ READ_ONLY = """
 DO $$
 DECLARE t TEXT;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['maker', 'product', 'offer', 'category', 'shelf', 'meta'] LOOP
+  FOREACH t IN ARRAY ARRAY['maker', 'product', 'offer', 'category', 'shelf', 'meta', 'deal_shop', 'promotion'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS "Public read" ON %I', t);
     EXECUTE format('CREATE POLICY "Public read" ON %I FOR SELECT TO anon, authenticated USING (true)', t);
@@ -235,12 +262,22 @@ def collect(db_path):
                         r["legal_name"], r["affiliate_url"], page, section, kind or "", tags, kids],
                 "in_stock": in_stock,
                 "was": r["was_price_gbp"],  # from the same offer as the "from" price
+                "shop": b.get("retailer") or b["name"],
                 "price": r["item_price_gbp"],
             }
         elif in_stock:
             products[r["pid"]]["row"][16] = True
     checked = db.execute("SELECT MAX(last_seen_at) FROM offer").fetchone()[0]
     return makers, products, offers, checked
+
+
+def deal_data(db_path, feeds_dir=None):
+    """The Deals page's shops and promotions, built by the website's own code."""
+    import deals
+    feeds_dir = feeds_dir or Path(__file__).resolve().parent / "feeds"
+    rows, _ = site.load(db_path)
+    promos, _, _, _ = deals.collect_promotions(feeds_dir)
+    return site.deal_shops(site.group(rows), promos), promos
 
 
 def load(db_path, url):
@@ -252,7 +289,7 @@ def load(db_path, url):
             cur.execute(FEEDBACK)
         conn.commit()
         with conn.transaction(), conn.cursor() as cur:
-            cur.execute("TRUNCATE offer, product, maker, category, shelf, meta")
+            cur.execute("TRUNCATE offer, product, maker, category, shelf, meta, deal_shop, promotion")
             logos = Path(__file__).resolve().parent.parent / "logos"
             with cur.copy("COPY maker (id, name, tier, tier_rank, medal, facts, direct, product_count, logo_url) FROM STDIN") as cp:
                 for m in makers.values():
@@ -263,11 +300,24 @@ def load(db_path, url):
             with cur.copy("COPY product (id, title, description, category, category_path, gender, image_url, maker_id, "
                           "brand, range, tier, tier_rank, medal, direct, from_price_gbp, total_price_gbp, in_stock, "
                           "merchant_name, affiliate_url, page, subcategory, type, tags, kids, "
-                          "was_price_gbp, on_sale, saving_pct) FROM STDIN") as cp:
+                          "was_price_gbp, on_sale, saving_pct, shop) FROM STDIN") as cp:
                 for p in products.values():
                     was, now = p["was"], p["price"]
                     saving = round((was - now) / was * 100) if was else None
-                    cp.write_row(p["row"] + [was, bool(was and p["row"][16]), saving])
+                    cp.write_row(p["row"] + [was, bool(was and p["row"][16]), saving, p["shop"]])
+            # Deals: exactly what the website's deals.html shows (same code, same rules).
+            shops, promos = deal_data(db_path)
+            with cur.copy("COPY deal_shop (shop, slug, position, tiers, summary, sale_items, promotions, best_pct, "
+                          "ends_soonest) FROM STDIN") as cp:
+                for i, sh in enumerate(shops):
+                    cp.write_row((sh["name"], site.slug(sh["name"]), i, sh["tiers"], site.deal_summary(sh),
+                                  len(sh["cards"]), len(sh["promos"]), sh["best"], sh["ends"]))
+            with cur.copy("COPY promotion (id, source, shop, tier, brand, title, description, url, starts_on, ends_on, "
+                          "pct, exclusive_code) FROM STDIN") as cp:
+                for pr in promos:
+                    cp.write_row((pr["id"], pr["source"], pr["shop"], pr["tier"], pr["brand"], pr["title"],
+                                  pr["description"] or None, pr["url"] or None, pr["starts"], pr["ends"], pr["pct"],
+                                  pr.get("exclusive_code")))
             with cur.copy("COPY offer (id, product_id, merchant_name, direct, item_price_gbp, delivery_price_gbp, "
                           "total_price_gbp, availability, affiliate_url, last_seen_at, was_price_gbp, rrp_gbp) FROM STDIN") as cp:
                 for o in offers:
@@ -298,7 +348,8 @@ def load(db_path, url):
             for k, v in {"prices_checked": checked or "", "loaded_at": datetime.now(timezone.utc).isoformat(),
                          "makers": str(len(makers)), "products": str(len(products)),
                          "offers": str(len(offers)),
-                         "on_sale": str(sum(bool(p["was"] and p["row"][16]) for p in products.values()))}.items():
+                         "on_sale": str(sum(bool(p["was"] and p["row"][16]) for p in products.values())),
+                         "deal_shops": str(len(shops)), "promotions": str(len(promos))}.items():
                 cur.execute("INSERT INTO meta (key, value) VALUES (%s, %s)", (k, v))
     tiers = {}
     for p in products.values():

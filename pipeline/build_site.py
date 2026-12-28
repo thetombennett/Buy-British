@@ -491,7 +491,7 @@ def podium():
             f'<span>{medal("bronze", 64, True)}</span></div>')
 
 
-NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("brands.html", "Brands"), ("about.html", "About us")]  # Contact us is in the footer
+NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("deals.html", "Deals"), ("brands.html", "Brands"), ("about.html", "About us")]  # Contact us is in the footer
 
 
 def search_form(root, cls="", value="", form_id=""):
@@ -541,6 +541,7 @@ def layout(file, title, description, body, current, root="", header_search=True)
   <div class="footer-inner">
     <nav class="footer-links" aria-label="Footer">
       <a href="{r}shop.html">Shop</a>
+      <a href="{r}deals.html">Deals</a>
       <a href="{r}brands.html">Brands</a>
       <a href="{r}search.html">Search</a>
       <a href="{r}for-brands.html#medals">How medal ratings work</a>
@@ -578,7 +579,7 @@ def card_html(c, root=""):
     kind = f' data-t="{slug(c["section"])}--{slug(c["type"])}"' if c.get("type") else ""
     tags = f' data-tags="{" ".join(c["tags"])}"' if c.get("tags") else ""
     save = f' data-save="{c["save"]}"' if c.get("save") else ""
-    return f'''<li class="card" data-g="{c["gender"]}"{kind}{tags}{save}>
+    return f'''<li class="card" data-g="{c["gender"]}" data-m="{tier}" data-p="{c["page"]}"{kind}{tags}{save}>
   <a href="{root}p/{c["slug"]}.html">
     <div class="thumb"><img src="{esc(image(c["image_url"]))}" alt="{esc(name)}" loading="lazy" width="480" height="600">
       <span class="chips">{chips(b)}</span></div>
@@ -750,7 +751,7 @@ def category_page(key, cfg, sections, checked):
     return layout(cfg["file"], f'British {cfg["title"].lower()} | BuyBritish', cfg["intro"], "\n".join(body), "shop.html"), total
 
 
-def home_page(pages, counts, checked):
+def home_page(pages, counts, checked, offers=""):
     popular, used = [], set()
     for page, section, n in POPULAR:
         for c in spread(pages[page][section], n):
@@ -777,6 +778,8 @@ def home_page(pages, counts, checked):
     <div class="rail-head"><div><p class="kicker">{total} products in stock</p><h2>Browse by category</h2></div></div>
     {category_tiles(pages, counts)}
   </section>
+
+{offers}
 
 {rail("Popular British finds", "Featured", popular, "shop.html", "See all")}
 
@@ -805,6 +808,150 @@ def home_page(pages, counts, checked):
     return layout("index.html", "BuyBritish | Find and support British businesses",
                   "Discover British retailers, British brands and UK-made products with BuyBritish.",
                   body, "index.html", header_search=False)
+
+
+DEAL_PRODUCTS = 4  # best-reduced products shown under each shop (the rest via "See all")
+DEAL_STEPS = [(10, "10% or more"), (25, "25% or more"), (50, "50% or more")]
+
+
+def shop_of(b):
+    return b.get("retailer") or b["name"]
+
+
+def deal_shops(pages, promos):
+    """Every shop with a current deal: its reduced products (best saving first) and promotions.
+    Shops are ordered by their biggest saving; the page can re-sort."""
+    seen, shops = set(), OrderedDict()
+    for sections in pages.values():
+        for cards in sections.values():
+            for c in cards:
+                if not c.get("was") or c["slug"] in seen:
+                    continue
+                seen.add(c["slug"])
+                s = shops.setdefault(shop_of(c["b"]), {"name": shop_of(c["b"]), "cards": [], "promos": []})
+                s["cards"].append(c)
+    for p in promos:
+        s = shops.setdefault(p["shop"], {"name": p["shop"], "cards": [], "promos": []})
+        s["promos"].append(p)
+    for s in shops.values():
+        s["cards"].sort(key=lambda c: (-c["save"], c["price"]))
+        s["tiers"] = [t for t in TIER_NAME if t in {c["b"]["tier"] for c in s["cards"]} | {p["tier"] for p in s["promos"]}]
+        s["best"] = max([c["save"] for c in s["cards"]] + [p["pct"] or 0 for p in s["promos"]] + [0])
+        s["ends"] = min((p["ends"] for p in s["promos"] if p["ends"]), default=None)
+        s["cats"] = sorted({c["page"] for c in s["cards"]})
+    return sorted(shops.values(), key=lambda s: (-s["best"], s["name"].lower()))
+
+
+def deal_summary(s):
+    """What's on, in the shop's own terms: its promotion titles, and 'Up to N% off' worked out from
+    the was-prices it supplies (the page says the prices are the retailer's)."""
+    parts = []
+    if s["cards"]:
+        top = max(c["save"] for c in s["cards"])
+        parts.append(f"Up to {top}% off" if top >= 5 else "Reduced prices")
+    parts += [p["title"] for p in s["promos"][:2]]
+    return " · ".join(parts)
+
+
+def ends_html(day, today):
+    from deals import ends_label
+    return f'<span class="ends" data-ends="{day.isoformat()}">{ends_label(day, today)}</span>' if day else ""
+
+
+def promo_card(p, today):
+    desc = p["description"]
+    if desc.lower().startswith(p["title"].lower()):
+        desc = desc[len(p["title"]):].lstrip(" .:-–")
+    if len(desc) > 180:
+        desc = desc[:177].rsplit(" ", 1)[0] + "…"
+    code = (f'<p class="promo-code">Code for BuyBritish shoppers: <b>{esc(p["exclusive_code"])}</b></p>'
+            if p.get("exclusive_code") else "")
+    link = (f'<a class="btn btn-navy promo-btn" href="{esc(p["url"])}" rel="sponsored noopener" target="_blank">'
+            f'See the offer at {esc(p["shop"])}</a>') if p["url"] else ""
+    return f'''<li class="promo" data-m="{p["tier"]}" data-pct="{p["pct"] or 0}" data-ends="{p["ends"].isoformat() if p["ends"] else ""}">
+        <p class="promo-title">{esc(p["title"])}</p>
+        {f'<p class="promo-desc">{esc(desc)}</p>' if desc else ""}{code}
+        <p class="promo-meta">{ends_html(p["ends"], today) or "No end date given"}</p>
+        {link}
+      </li>'''
+
+
+def deals_page(shops, checked, today):
+    n_cards = sum(len(s["cards"]) for s in shops)
+    n_promos = sum(len(s["promos"]) for s in shops)
+    cats = OrderedDict((k, PAGES[k]["title"]) for k in PAGES if any(k in s["cats"] for s in shops))
+    tiers = [t for t in TIER_NAME if any(t in s["tiers"] for s in shops)]
+    cat_opts = "".join(f'<option value="{k}">{esc(t)}</option>' for k, t in cats.items())
+    tier_btns = "".join(f'<button type="button" class="filter" data-tier="{t}" aria-pressed="false">{medal(t, 20, True)}{TIER_NAME[t]}</button>'
+                        for t in tiers)
+    step_btns = "".join(f'<button type="button" class="filter" data-min="{n}" aria-pressed="false">{esc(label)}</button>'
+                        for n, label in DEAL_STEPS)
+    blocks = []
+    for s in shops:
+        tiers_html = "".join(f'<span class="chip chip-{t}">{medal(t, 20)}{TIER_NAME[t]}</span>' for t in s["tiers"])
+        promos = "".join(promo_card(p, today) for p in s["promos"])
+        grid = "\n".join(card_html(c) for c in s["cards"])
+        n = len(s["cards"])
+        more = (f'<a class="text-link deal-all" href="search.html?shop={quote(s["name"])}&amp;sale=1">'
+                f'See all {n} sale item{"s" if n != 1 else ""} at {esc(s["name"])} ›</a>') if n > DEAL_PRODUCTS else ""
+        counts = " · ".join(x for x in (f'{n} reduced item{"s" if n != 1 else ""}' if n else "",
+                                        f'{len(s["promos"])} offer{"s" if len(s["promos"]) != 1 else ""}' if s["promos"] else "") if x)
+        blocks.append(f'''  <section class="deal-shop" id="{slug(s["name"])}" data-best="{s["best"]}" data-ends="{s["ends"].isoformat() if s["ends"] else ""}">
+    <div class="deal-head">
+      <div><h2>{esc(s["name"])}</h2><p class="deal-summary">{esc(deal_summary(s))}</p><p class="deal-count">{counts}</p></div>
+      <div class="chip-row">{tiers_html}</div>
+    </div>
+    {f'<ul class="promos">{promos}</ul>' if promos else ""}
+    {f'<ul class="grid deal-grid">{grid}</ul>' if grid else ""}
+    {more}
+  </section>''')
+    body = f'''  <p class="crumb"><a href="index.html">Home</a> / Deals</p>
+  <h1>Deals on British brands</h1>
+  <p class="lede">Current offers and reduced prices from the British brands and retailers we list, each with a medal rating. Updated every morning: offers disappear when they end, and products drop off once they're back to full price.</p>
+  <p class="note">Was-prices and offers are as given by each retailer; we don't set them. Prices checked {checked:%-d %B %Y}, delivery not included. Check the price at the store before you buy.</p>
+  <div class="deal-tools">
+    {f'<div class="select-wrap deal-select"><label class="sr-only" for="deal-cat">Category</label><select id="deal-cat"><option value="">All categories</option>{cat_opts}</select></div>' if cats else ""}
+    <div class="filters" role="group" aria-label="Medal rating">{tier_btns}</div>
+    <div class="filters" role="group" aria-label="Size of discount">{step_btns}</div>
+    <div class="select-wrap deal-select"><label class="sr-only" for="deal-sort">Sort</label><select id="deal-sort"><option value="saving">Biggest saving</option><option value="ending">Ending soonest</option></select></div>
+  </div>
+  <p class="deal-total" id="deal-total" aria-live="polite">{len(shops)} shops · {n_cards + n_promos} deals</p>
+  <div id="deal-list">
+{chr(10).join(blocks)}
+  </div>
+  <p class="empty" id="deal-empty" {"hidden" if shops else ""}>No deals match. Try fewer filters.</p>'''
+    return layout("deals.html", "Deals on British brands | BuyBritish",
+                  "Current offers and sale prices from British brands and retailers, each with a medal rating.",
+                  body, "deals.html")
+
+
+def offers_strip(shops, today):
+    """'Current offers' on the home page: one tile per shop, biggest saving first."""
+    if not shops:
+        return ""
+    tiles = []
+    for s in shops[:10]:
+        chip = "".join(f'<span class="chip chip-{t}">{medal(t, 18)}{TIER_NAME[t]}</span>' for t in s["tiers"][:2])
+        n = len(s["cards"]) + len(s["promos"])
+        tiles.append(f'''      <li class="card offer-tile"><a href="deals.html#{slug(s["name"])}">
+        <span class="chips">{chip}</span>
+        <span class="offer-shop">{esc(s["name"])}</span>
+        <span class="offer-summary">{esc(deal_summary(s))}</span>
+        <span class="offer-meta">{n} deal{"s" if n != 1 else ""}{(" · " + ends_html(s["ends"], today)) if s["ends"] else ""}</span>
+        <b>See deals ›</b></a></li>''')
+    return f'''  <section class="rail-section">
+    <div class="rail-head">
+      <div><p class="kicker">Deals</p><h2>Current offers</h2></div>
+      <div class="rail-controls">
+        <a class="text-link" href="deals.html">All deals ›</a>
+        <button type="button" class="rail-btn" data-dir="-1" aria-label="Scroll current offers back">‹</button>
+        <button type="button" class="rail-btn" data-dir="1" aria-label="Scroll current offers forward">›</button>
+      </div>
+    </div>
+    <ul class="rail">
+{chr(10).join(tiles)}
+    </ul>
+  </section>'''
 
 
 def shop_page(pages, counts):
@@ -1609,6 +1756,50 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .was-price{margin:-4px 0 0;font-size:1rem;color:var(--ink)}
 .was-price s{color:var(--muted);text-decoration-thickness:1.5px}
 .was-note{margin:2px 0 10px;font-size:.8rem;color:var(--muted)}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.deal-tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:22px 0 6px}
+.deal-tools .filters{margin:0}
+.deal-select{min-width:200px}
+.deal-total{font-weight:700;color:var(--ink);margin:10px 0 18px}
+.deal-shop{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 28px 26px;margin:0 0 24px}
+.deal-shop[hidden]{display:none}
+.deal-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.deal-head h2{margin:0 0 4px}
+.deal-summary{margin:0;font-weight:700;color:var(--red-text);font-size:1.02rem}
+.deal-count{margin:4px 0 0;font-size:.88rem;color:var(--muted)}
+.deal-head .chip-row{flex:none;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.promos{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.promo{border:1.5px solid var(--ink);border-radius:16px;padding:16px 18px;background:var(--cream);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;gap:6px}
+.promo[hidden]{display:none}
+.promo p{margin:0}
+.promo-title{font-family:var(--serif);font-weight:700;font-size:1.12rem;color:var(--ink)}
+.promo-desc{font-size:.9rem;color:var(--body)}
+.promo-meta{font-size:.85rem;color:var(--muted)}
+.promo-code{font-size:.9rem}
+.promo-btn{margin-top:6px;min-height:40px;padding:0 18px;font-size:.9rem;align-self:flex-start}
+.ends{font-weight:700;color:var(--ink)}
+.ends.soon{color:var(--red-text)}
+.deal-grid{margin-bottom:6px}
+.deal-grid li[hidden]{display:none}
+.deal-all{display:inline-block;margin-top:14px;font-weight:700}
+.offer-tile a{display:flex;flex-direction:column;gap:8px;height:100%;padding:18px;text-decoration:none;color:var(--ink)}
+.offer-tile .chips{position:static;display:flex;flex-direction:row;gap:6px;flex-wrap:wrap}
+.offer-shop{font-family:var(--serif);font-weight:700;font-size:1.15rem}
+.offer-summary{font-weight:700;color:var(--red-text)}
+.offer-meta{font-size:.86rem;color:var(--muted)}
+.offer-tile b{margin-top:auto;color:var(--red-text);font-size:.9rem}
+.rail .offer-tile{flex:0 0 240px}
+@media (max-width:700px){
+.deal-shop{padding:18px 16px 20px;border-radius:16px}
+.deal-head{flex-direction:column;gap:8px}
+.deal-head .chip-row{justify-content:flex-start}
+.deal-select{min-width:0;flex:1 1 140px}
+.deal-tools{gap:8px}
+.deal-tools .filters{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.deal-tools .filter{flex:none;min-height:36px}
+.rail .offer-tile{flex:0 0 210px}
+}
 """
 
 
@@ -1948,6 +2139,7 @@ JS = r"""(function () {
     tiers: (params.get('tier') || '').split(',').filter(function (t) { return t in ORDER; }),
     direct: params.get('direct') === '1',
     sale: params.get('sale') === '1',
+    shop: params.get('shop') || '',
     genders: (params.get('for') || '').split(',').filter(function (x) { return GENDERS.indexOf(x) !== -1; }),
     sort: params.get('sort') || 'most_british'
   };
@@ -1978,6 +2170,7 @@ JS = r"""(function () {
     if (state.tiers.length) u.set('tier', state.tiers.join(','));
     if (state.direct) u.set('direct', '1');
     if (state.sale) u.set('sale', '1');
+    if (state.shop) u.set('shop', state.shop);
     if (state.genders.length) u.set('for', state.genders.join(','));
     if (state.sort !== 'most_british') u.set('sort', state.sort);
     var qs = u.toString();
@@ -1994,7 +2187,7 @@ JS = r"""(function () {
     var saleCount = 0;
     matched.forEach(function (p) { counts[p.m]++; forCounts[p.g || 'unspecified']++; if (p.w) saleCount++; });
     var out = matched.filter(function (p) {
-      return (!state.tiers.length || state.tiers.indexOf(p.m) !== -1) && (!state.direct || p.d) && (!state.sale || p.w) &&
+      return (!state.tiers.length || state.tiers.indexOf(p.m) !== -1) && (!state.direct || p.d) && (!state.sale || p.w) && (!state.shop || p.r === state.shop) &&
         (!state.genders.length || state.genders.indexOf(p.g || 'unspecified') !== -1);
     });
     var by = {
@@ -2018,14 +2211,15 @@ JS = r"""(function () {
       var n = f.querySelector('.n');
       if (n) n.textContent = f.dataset.tier ? counts[f.dataset.tier] : f.dataset.sale ? saleCount : forCounts[f.dataset.gender];
     });
-    kicker.textContent = state.q ? 'Results for "' + state.q + '"' : 'All British finds';
+    if (state.shop) active.push({ label: state.shop, remove: function () { state.shop = ''; change(); } });
+    kicker.textContent = state.q ? 'Results for "' + state.q + '"' : state.shop ? (state.sale ? 'Sale items at ' : 'Products at ') + state.shop : 'All British finds';
     countEl.textContent = out.length + (out.length === 1 ? ' result' : ' results');
     tries.hidden = !!state.q;
     list.innerHTML = out.slice(0, shown).map(card).join('');
     empty.hidden = out.length > 0;
     more.hidden = out.length <= shown;
     sheetUI.update(active, out.length, function () {
-      state.tiers = []; state.genders = []; state.direct = false; state.sale = false; change();
+      state.tiers = []; state.genders = []; state.direct = false; state.sale = false; state.shop = ''; change();
     });
     syncUrl();
   }
@@ -2049,13 +2243,103 @@ JS = r"""(function () {
     b.addEventListener('click', function () { input.value = b.textContent; input.dispatchEvent(new Event('input')); });
   });
   document.getElementById('reset').addEventListener('click', function () {
-    state.tiers = []; state.genders = []; state.direct = false; state.sale = false; input.value = ''; input.dispatchEvent(new Event('input'));
+    state.tiers = []; state.genders = []; state.direct = false; state.sale = false; state.shop = ''; input.value = ''; input.dispatchEvent(new Event('input'));
   });
   more.addEventListener('click', function () { shown += PAGE; render(); });
 
   fetch('products.json').then(function (r) { return r.json(); }).then(function (data) {
     products = data; render();
   }).catch(function () { countEl.textContent = 'Search could not load. Please refresh the page.'; });
+})();
+
+// "Ends today" / "Ends in 3 days", worked out from today's UK date so a cached page stays right.
+(function () {
+  var ends = document.querySelectorAll('.ends[data-ends]');
+  if (!ends.length) return;
+  var ukToday;
+  try { ukToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()); }
+  catch (e) { ukToday = new Date().toISOString().slice(0, 10); }
+  var t0 = Date.parse(ukToday + 'T00:00:00Z'), MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  ends.forEach(function (el) {
+    var d = Date.parse(el.dataset.ends + 'T00:00:00Z'), days = Math.round((d - t0) / 864e5);
+    if (days < 0) { var item = el.closest('.promo'); if (item) item.dataset.expired = '1'; el.textContent = 'Ended'; return; }
+    el.textContent = days === 0 ? 'Ends today' : days === 1 ? 'Ends tomorrow' : days <= 14 ? 'Ends in ' + days + ' days'
+      : 'Ends ' + new Date(d).getUTCDate() + ' ' + MONTHS[new Date(d).getUTCMonth()];
+    if (days <= 3) el.classList.add('soon');
+  });
+})();
+
+// Deals page: category, medal rating and size-of-discount filters; sort by biggest saving or ending soonest.
+(function () {
+  var list = document.getElementById('deal-list');
+  if (!list) return;
+  var SHOW = 4;
+  var catEl = document.getElementById('deal-cat'), sortEl = document.getElementById('deal-sort');
+  var totalEl = document.getElementById('deal-total'), emptyEl = document.getElementById('deal-empty');
+  var tierBtns = document.querySelectorAll('.deal-tools .filter[data-tier]');
+  var minBtns = document.querySelectorAll('.deal-tools .filter[data-min]');
+  var shops = Array.prototype.slice.call(list.querySelectorAll('.deal-shop'));
+  var params = new URLSearchParams(location.search);
+  var state = { cat: params.get('cat') || '', tiers: (params.get('tier') || '').split(',').filter(Boolean),
+                min: +params.get('min') || 0, sort: params.get('sort') === 'ending' ? 'ending' : 'saving' };
+  if (catEl) catEl.value = state.cat;
+  if (catEl && catEl.value !== state.cat) state.cat = '';
+  sortEl.value = state.sort;
+
+  function render() {
+    var nShops = 0, nDeals = 0;
+    shops.forEach(function (shop) {
+      var best = 0, shown = 0, anyCard = false;
+      shop.querySelectorAll('.deal-grid > li').forEach(function (li) {
+        var ok = (!state.cat || li.dataset.p === state.cat) && (!state.tiers.length || state.tiers.indexOf(li.dataset.m) !== -1) &&
+          (+li.dataset.save || 0) >= state.min;
+        if (ok) { anyCard = true; nDeals++; best = Math.max(best, +li.dataset.save || 0); }
+        li.hidden = !ok || shown >= SHOW;
+        if (ok) shown++;
+      });
+      var anyPromo = false, soonest = '';
+      shop.querySelectorAll('.promo').forEach(function (pr) {
+        // A promotion has no category of its own: with a category chosen it shows only if the shop
+        // has reduced products there. With a minimum discount it needs a stated percentage that big.
+        var ok = !pr.dataset.expired && (!state.tiers.length || state.tiers.indexOf(pr.dataset.m) !== -1) &&
+          (!state.min || (+pr.dataset.pct || 0) >= state.min) && (!state.cat || anyCard);
+        pr.hidden = !ok;
+        if (ok) { anyPromo = true; nDeals++; best = Math.max(best, +pr.dataset.pct || 0);
+          if (pr.dataset.ends && (!soonest || pr.dataset.ends < soonest)) soonest = pr.dataset.ends; }
+      });
+      shop.hidden = !(anyCard || anyPromo);
+      shop.dataset.liveBest = best;
+      shop.dataset.liveEnds = soonest || '9999-12-31';
+      if (!shop.hidden) nShops++;
+    });
+    var order = shops.slice().sort(state.sort === 'ending'
+      ? function (a, b) { return a.dataset.liveEnds < b.dataset.liveEnds ? -1 : a.dataset.liveEnds > b.dataset.liveEnds ? 1 : b.dataset.liveBest - a.dataset.liveBest; }
+      : function (a, b) { return b.dataset.liveBest - a.dataset.liveBest; });
+    order.forEach(function (shop) { list.appendChild(shop); });
+    tierBtns.forEach(function (b) { b.setAttribute('aria-pressed', state.tiers.indexOf(b.dataset.tier) !== -1); });
+    minBtns.forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.min === state.min); });
+    if (catEl) catEl.classList.toggle('on', !!state.cat);
+    totalEl.textContent = nShops + (nShops === 1 ? ' shop · ' : ' shops · ') + nDeals + (nDeals === 1 ? ' deal' : ' deals');
+    emptyEl.hidden = nShops > 0;
+    var u = new URLSearchParams();
+    if (state.cat) u.set('cat', state.cat);
+    if (state.tiers.length) u.set('tier', state.tiers.join(','));
+    if (state.min) u.set('min', state.min);
+    if (state.sort !== 'saving') u.set('sort', state.sort);
+    var qs = u.toString();
+    history.replaceState(null, '', (qs ? '?' + qs : location.pathname) + location.hash);
+  }
+  if (catEl) catEl.addEventListener('change', function () { state.cat = catEl.value; render(); });
+  sortEl.addEventListener('change', function () { state.sort = sortEl.value; render(); });
+  tierBtns.forEach(function (b) { b.addEventListener('click', function () {
+    var i = state.tiers.indexOf(b.dataset.tier);
+    if (i === -1) state.tiers.push(b.dataset.tier); else state.tiers.splice(i, 1);
+    render();
+  }); });
+  minBtns.forEach(function (b) { b.addEventListener('click', function () {
+    state.min = state.min === +b.dataset.min ? 0 : +b.dataset.min; render();
+  }); });
+  render();
 })();
 """
 
@@ -2076,6 +2360,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default="buybritish.db")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--feeds", default="feeds", help="folder holding awin_promotions.json (see fetch_promotions.py)")
     ap.add_argument("--checked", help="date the prices were downloaded, YYYY-MM-DD. Use this when a feed "
                                       "file is older than the import run; defaults to the import date")
     args = ap.parse_args()
@@ -2087,7 +2372,12 @@ def main():
     files, counts = {}, {}
     for key, cfg in PAGES.items():
         files[cfg["file"]], counts[key] = category_page(key, cfg, pages[key], checked)
-    files["index.html"] = home_page(pages, counts, checked)
+    import deals
+    today = deals.uk_today()
+    promos, skipped, _, notes = deals.collect_promotions(args.feeds, today)
+    shops = deal_shops(pages, promos)
+    files["deals.html"] = deals_page(shops, checked, today)
+    files["index.html"] = home_page(pages, counts, checked, offers_strip(shops, today))
     files["shop.html"] = shop_page(pages, counts)
     files["for-brands.html"] = brands_page(counts)
     files["about.html"] = about_page()
@@ -2120,6 +2410,9 @@ def main():
     for key, n in counts.items():
         print(f"{PAGES[key]['file']}: {n} products")
     print(f"brands.html: {len(makers)} brands")
+    print(f"deals.html: {len(shops)} shops, {sum(len(s['cards']) for s in shops)} reduced products, "
+          f"{len(promos)} promotions ({sum(skipped.values())} skipped: "
+          + (", ".join(f"{n} {r}" for r, n in skipped.most_common()) or "none") + ")")
 
 
 if __name__ == "__main__":

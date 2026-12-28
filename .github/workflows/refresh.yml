@@ -38,6 +38,12 @@ jobs:
           printf '%s' "$AWIN_FEEDLIST_URL" > awin_feedlist_url.txt
           python fetch_feeds.py --force
 
+      - name: Download Awin promotions (for deals.html)
+        # Uses the AWIN_API_TOKEN secret; without it the Deals page simply has no Awin promotions.
+        env:
+          AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+        run: python fetch_promotions.py feeds
+
       - name: Build database
         # Also reads the brand-direct shops in brands.py (Mous, Nothing); a shop
         # that can't be read is skipped and the rest of the refresh carries on.
