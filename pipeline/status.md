@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2026-12-28 10:26 UTC. Prices checked 2026-12-28 10:25 UTC.
+Run at 2026-12-28 10:34 UTC. Prices checked 2026-12-28 10:33 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -26,7 +26,7 @@ Run at 2026-12-28 10:26 UTC. Prices checked 2026-12-28 10:25 UTC.
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
 | The Cornish Seaweed Bath Company | 118257 | 120 | 108 | 101 | rated |
-| The Great British Yarn Company | 114768 | 3,197 | 1,813 | 3,192 | rated |
+| The Great British Yarn Company | 114768 | 3,197 | 1,808 | 3,192 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
 | Twinings Teashop | 3578 | 592 | 575 | 532 | rated |
 | Wave SUPs | 36890 | 136 | 96 | 136 | rated |
