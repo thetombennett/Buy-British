@@ -25,7 +25,7 @@ A was-price counts only when the retailer supplies it, it is higher than the cur
 | TUSTING | Google | sale_price | 55 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Twinings Teashop | Awin | product_price_old, rrp_price, saving, savings_percent | 592 | 0 | 0 | 0 | 0 | 0 | 30 | 433 | 0 |
 | Wave SUPs | Awin | product_price_old, rrp_price, saving, savings_percent | 136 | 0 | 0 | 0 | 0 | 0 | 0 | 96 | 0 |
-| Mous | brand-direct shop | Shopify compare_at_price | | | | | | | | 129 | 33 |
-| Nothing | brand-direct shop | Shopify compare_at_price | | | | | | | | 21 | 0 |
+| Mous | brand-direct shop | compare-at price where the shop gives one | | | | | | | | 129 | 33 |
+| Nothing | brand-direct shop | compare-at price where the shop gives one | | | | | | | | 21 | 0 |
 
 **Totals:** 42,037 feed rows; 442 with a was-price supplied, 256 usable; 82 with a usable RRP. On the site: 171 of 6,734 listed in-stock products would show a Sale badge.
