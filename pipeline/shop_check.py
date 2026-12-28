@@ -24,7 +24,7 @@ for key, b in BRANDS.items():
     col = "brand_name" if rows and "brand_name" in rows[0] else "brand"
     c = Counter((r.get(col) or "").strip() for r in rows)
     names = listed_names(b)
-    ok = sum(n for v, n in c.items() if (v in names) if names else True)
+    ok = sum(n for v, n in c.items() if v in names)
     if not names:  # no brand filter: everything in the feed is listed under this shop's medal
         ok = sum(c.values())
     others = [(v, n) for v, n in c.most_common() if names and v not in names]
