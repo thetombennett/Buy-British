@@ -1,4 +1,4 @@
-# Deals status (28 December 2026)
+# Deals status (29 December 2026)
 
 Awin returned 47 active offers for joined programmes (8 voucher codes).
 
@@ -21,11 +21,11 @@ Awin returned 47 active offers for joined programmes (8 voucher codes).
 | OLPRO | Save up to 70% on clearance items | 2026-12-31 |
 | Ribble | Ribble Framesets / Prices Reduced - From £799 | 2026-12-31 |
 | The Cornish Seaweed Bath Co. | Up to 48% Off at Cornish Seaweed Bath Co | 2026-12-31 |
-| The Great British Yarn Company | Buy 10 Balls of Yarn or More, SAVE an Additional 4% | 2026-12-31 |
-| The Great British Yarn Company | Buy 6 Balls of Yarn, SAVE an Additional 2% - All Yarn Ranges | 2026-12-31 |
 | Twinings | Save Up to 1/2 price in our Sale | 2027-01-10 |
 | Lyle & Scott | Up to 50% off in Winter Sale | 2027-01-17 |
 | British Made Gifts | Winter Sale: up to 25% off plus Buy 1 Get 1 Free on personalised gifts | 2027-01-31 |
 | Ribble | Winter Sale - Up to £1,000 Off Road, Gravel and Electric Bikes | 2027-02-02 |
 | Proviz | Up to 50% Off Sale | 2027-05-31 |
+| The Great British Yarn Company | Buy 10 Balls of Yarn or More, SAVE an Additional 4% | 2027-12-31 |
+| The Great British Yarn Company | Buy 6 Balls of Yarn, SAVE an Additional 2% - All Yarn Ranges | 2027-12-31 |
 
