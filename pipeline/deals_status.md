@@ -1,26 +1,21 @@
-# Deals status (31 December 2026)
+# Deals status (1 January 2027)
 
-Awin returned 41 active offers for joined programmes (7 voucher codes).
+Awin returned 24 active offers for joined programmes (6 voucher codes).
 
-11 shops, 162 reduced products, 12 promotions.
+8 shops, 161 reduced products, 7 promotions.
 
 | Promotions shown by source | Count |
 |---|---:|
-| awin | 12 |
+| awin | 7 |
 
 | Promotions skipped | Count |
 |---|---:|
-| not a discount (range launches, payment options, delivery, gift guides) | 19 |
-| needs a voucher code | 7 |
+| not a discount (range launches, payment options, delivery, gift guides) | 8 |
+| needs a voucher code | 6 |
 | sign-up offer (the discount comes as a code) | 3 |
 
 | Shop | Promotion shown | Ends |
 |---|---|---|
-| Hudson | Big savings. Bigger style. Unmissable deals! Enjoy UP TO 70% OFF selected styles at hudsonshoes.com | 2026-12-31 |
-| Lakeland Leather | Lakeland Leather's Winter Sale - Save up to 50% Off | 2026-12-31 |
-| OLPRO | Save up to 70% on clearance items | 2026-12-31 |
-| Ribble | Ribble Framesets / Prices Reduced - From £799 | 2026-12-31 |
-| The Cornish Seaweed Bath Co. | Up to 48% Off at Cornish Seaweed Bath Co | 2026-12-31 |
 | Twinings | Save Up to 1/2 price in our Sale | 2027-01-10 |
 | Lyle & Scott | Up to 50% off in Winter Sale | 2027-01-17 |
 | British Made Gifts | Winter Sale: up to 25% off plus Buy 1 Get 1 Free on personalised gifts | 2027-01-31 |
