@@ -743,6 +743,7 @@
     var myPromos = promos.filter(function (p) { return p.k.some(function (k) { return follows[k]; }); }).map(promoCard).join('');
     document.getElementById('ms-promos').innerHTML = myPromos;
     document.getElementById('ms-promos').hidden = !myPromos;
+    document.getElementById('ms-promo-note').hidden = !myPromos;
     document.getElementById('ms-sale-grid').innerHTML = sale.slice(0, shownSale).map(function (p) { return window.bbCard(p, ''); }).join('');
     document.getElementById('ms-sale-more').hidden = sale.length <= shownSale;
     document.getElementById('ms-sale').hidden = !sale.length && !myPromos;

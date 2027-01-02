@@ -47,6 +47,7 @@ p{margin:0 0 12px}
 .rail::-webkit-scrollbar{display:none}
 .rail .card{flex:0 0 250px;scroll-snap-align:start}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.grid > li{min-width:0}
 .card a,.tile a{display:flex;flex-direction:column;height:100%;background:var(--white);border-radius:var(--radius);overflow:hidden;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
 .card a:hover,.tile a:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(11,37,69,.14)}
 a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2px}
@@ -252,7 +253,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .rail{margin:0 -16px;padding:4px 16px 16px;scroll-padding:0 16px}
 .rail .card{flex-basis:220px}
 .rail-btn{display:none}
-.grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card-body{padding:10px 10px 12px}
 .name{font-size:.98rem}
 .chips{top:8px;left:8px}
@@ -321,8 +322,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .socials a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:var(--tile);color:var(--navy);text-decoration:none;border:1px solid var(--border)}
 .socials a:hover{background:var(--navy);color:#fff}
 .socials a span{font-size:.85rem;opacity:.8}
-.footer-social{margin:12px 0 0;font-size:.9rem;color:#fff}
-.footer-social a{color:#fff;font-weight:600}
+.footer-social{display:flex;justify-content:center;gap:14px;margin:6px 0 14px}
+.footer-social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#fff;border:1.5px solid rgba(255,255,255,.45);transition:background .15s,border-color .15s}
+.footer-social a:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.disclosure-note{max-width:680px;margin:28px auto 8px;text-align:center;font-size:.82rem;color:var(--muted)}
 
 .feedback-card{margin-top:24px;scroll-margin-top:16px}
 #feedback-form{display:flex;flex-direction:column;gap:6px;max-width:640px;margin-top:12px}
@@ -372,7 +375,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .ends.soon{color:var(--red-text)}
 .deal-grid{margin-bottom:6px}
 .deal-grid li[hidden]{display:none}
-.deal-all{display:inline-block;margin-top:14px;font-weight:700}
+.deal-all{display:inline-block;margin-top:14px;font-weight:700;white-space:normal}
 .offer-tile a{display:flex;flex-direction:column;gap:8px;height:100%;padding:18px;text-decoration:none;color:var(--ink)}
 .offer-tile .chips{position:static;display:flex;flex-direction:row;gap:6px;flex-wrap:wrap}
 .offer-shop{font-family:var(--serif);font-weight:700;font-size:1.15rem}
@@ -386,7 +389,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .deal-head .chip-row{justify-content:flex-start}
 .deal-select{min-width:0;flex:1 1 140px}
 .deal-tools{gap:8px}
-.deal-tools .filters{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.deal-tools .filters{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;flex:1 1 100%}
 .deal-tools .filter{flex:none;min-height:36px}
 .rail .offer-tile{flex:0 0 210px}
 }
@@ -450,14 +453,14 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .ms-empty{padding:20px}
 }
 @media (max-width:480px){
-.nav-myshop .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nav-links{max-width:100%;overflow-x:auto;scrollbar-width:none;gap:0}
 .nav-links::-webkit-scrollbar{display:none}
-.nav-links a{padding:6px 7px;font-size:.88rem}
+.nav-links a{padding:6px 6px;font-size:.88rem}
 .nav-myshop{gap:3px}
 .nav-count{min-width:17px;height:17px;padding:0 4px;font-size:.68rem}
 }
 @media (max-width:374px){
-.nav-links a{padding:5px 5px;font-size:.8rem}
+.nav-links a{padding:5px 4px;font-size:.78rem}
+.nav-count{min-width:15px;height:15px;font-size:.62rem}
 .nav-heart{width:16px;height:16px}
 }

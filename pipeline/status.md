@@ -1,6 +1,6 @@
 # Daily feed refresh: status
 
-Run at 2027-01-02 11:45 UTC. Prices checked 2027-01-02 11:44 UTC.
+Run at 2027-01-02 15:13 UTC. Prices checked 2027-01-02 15:12 UTC.
 
 **New merchants needing a medal rating:** none
 
@@ -10,26 +10,26 @@ Run at 2027-01-02 11:45 UTC. Prices checked 2027-01-02 11:44 UTC.
 | Cadbury Gifts Direct | 736 | 1,385 | 1,385 | 0 | checked, not listed |
 | Cornish Sea Salt | 112254 | 42 | 36 | 38 | rated |
 | Denbies | direct:denbies | 27 | 27 | 0 | rated |
-| Ethical Superstore | 3651 | 6,601 | 6,601 | 4,075 | rated |
+| Ethical Superstore | 3651 | 6,599 | 6,599 | 4,073 | rated |
 | Farmfetch | 75682 | 2,554 | 1,927 | 1,763 | rated |
 | Hudson Shoes UK | 125558 | 410 | 274 | 410 | rated |
 | Lakeland Fashion | 26373 | 5,518 | 2,430 | 5,331 | rated |
-| Lyle & Scott UK | 24469 | 17,025 | 14,364 | 17,025 | rated |
+| Lyle & Scott UK | 24469 | 17,025 | 14,367 | 17,025 | rated |
 | Mous | direct:mous | 661 | 543 | 661 | rated |
 | Nothing | direct:nothing | 32 | 21 | 32 | rated |
 | OLPRO | 11300 | 281 | 210 | 281 | rated |
 | Peper Harow | 27626 | 541 | 541 | 541 | rated |
-| Proviz | 5010 | 864 | 671 | 864 | rated |
+| Proviz | 5010 | 864 | 669 | 864 | rated |
 | Ribble Cycles | 5923 | 663 | 642 | 353 | rated |
 | Rounton Coffee | 28863 | 567 | 166 | 275 | rated |
 | Scottish Fine Soaps UK | 101517 | 266 | 212 | 259 | rated |
 | Shower Blocks | 72943 | 109 | 109 | 109 | rated |
 | Swoon London | 105045 | 13 | 13 | 13 | rated |
 | The Cornish Seaweed Bath Company | 118257 | 120 | 108 | 101 | rated |
-| The Great British Yarn Company | 114768 | 3,197 | 1,397 | 3,192 | rated |
+| The Great British Yarn Company | 114768 | 3,197 | 1,709 | 3,192 | rated |
 | TUSTING | 123482 | 55 | 0 | 16 | rated |
 | Twinings Teashop | 3578 | 592 | 567 | 532 | rated |
-| Wave SUPs | 36890 | 136 | 96 | 136 | rated |
+| Wave SUPs | 36890 | 136 | 95 | 136 | rated |
 
 ## Ethical Superstore (3651): 202 brands not yet rated, 462 offers
 
