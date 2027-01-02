@@ -1001,8 +1001,7 @@ def myshop_promotions(promos):
 
 
 def myshop_page():
-    body = '''  <p class="crumb"><a href="index.html">Home</a> / My Shop</p>
-  <div class="myshop-head">
+    body = '''  <div class="myshop-head">
     <div><h1>My Shop</h1>
       <p class="lede">The products you've saved and the British brands you follow, in one place: what's on sale, what's new, and everything you've saved.</p></div>
     <p class="device-note">Saved on this device only</p>
@@ -1078,8 +1077,7 @@ def deals_page(shops, checked, today):
     {f'<ul class="grid deal-grid">{grid}</ul>' if grid else ""}
     {more}
   </section>''')
-    body = f'''  <p class="crumb"><a href="index.html">Home</a> / Deals</p>
-  <h1>Deals on British brands</h1>
+    body = f'''  <h1>Deals on British brands</h1>
   <p class="lede">Current offers and reduced prices from the British brands and retailers we list, each with a medal rating. Updated every morning: offers disappear when they end, and products drop off once they're back to full price.</p>
   <p class="note">We may earn a small commission when you buy through the links on this page. It never affects a medal rating. Was-prices and offers are as given by each retailer; we don't set them. Prices checked {checked:%-d %B %Y}, delivery not included. Check the price at the store before you buy.</p>
   <div class="deal-tools">
@@ -1128,8 +1126,7 @@ def offers_strip(shops, today):
 
 
 def shop_page(pages, counts):
-    body = f'''  <p class="kicker">Products</p>
-  <h1>British products</h1>
+    body = f'''  <h1>British products</h1>
   <p class="lede">Browse products from British brands. Every product carries a medal rating showing how British it is, and a link to buy it from the retailer.</p>
   {category_tiles(pages, counts)}
   <p class="note">We are adding retailers category by category. A product is only listed once we have checked where its brand is based and where it is made. <a href="for-brands.html#medals">How medal ratings work</a></p>'''
@@ -1151,8 +1148,7 @@ def search_page():
       <h3 id="f-price">Price</h3><div class="filters" role="group" aria-labelledby="f-price"><button type="button" class="filter" data-sale="1" data-label="On sale" aria-pressed="false">On sale <span class="n"></span></button></div>'''
     options = "".join(f'<option value="{v}">{esc(label)}</option>' for v, label in SORTS)
     tries = "".join(f'<button type="button" class="try">{esc(t)}</button>' for t in TRY)
-    body = f'''  <p class="crumb"><a href="index.html">Home</a> / Search</p>
-  <h1 class="sr-only">Search</h1>
+    body = f'''  <h1 class="sr-only">Search</h1>
   {search_form("", "search-page", form_id="search-form")}
   <div class="tries" id="tries"><span>Try:</span> {tries}</div>
   <div class="meta-row">
@@ -1330,8 +1326,7 @@ def brand_directory(makers):
 </li>''')
         groups.append(f'<section class="brand-group" data-letter="{l}"><h2 id="letter-{"0" if l == "#" else l}">{l}</h2>'
                       f'<ul class="brand-list">\n{chr(10).join(items)}\n</ul></section>')
-    body = f'''  <p class="crumb"><a href="index.html">Home</a> / Brands</p>
-  <h1>Brands</h1>
+    body = f'''  <h1>British brands</h1>
   <p class="lede">{len(makers)} British brands on BuyBritish, each with a medal rating showing how British it is. Search, or pick a letter, then choose a brand to see everything it makes.</p>
   <div class="brand-tools">
     <div class="search brand-search"><input type="search" id="brand-search" placeholder="Search brands" aria-label="Search brands" autocomplete="off"><button type="button" class="search-clear" aria-label="Clear search" hidden>✕</button></div>
