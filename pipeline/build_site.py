@@ -520,7 +520,7 @@ def podium():
             f'<span>{medal("bronze", 64, True)}</span></div>')
 
 
-NAV = [("index.html", "Home"), ("shop.html", "Shop"), ("deals.html", "Deals"), ("brands.html", "Brands"), ("about.html", "About us"),
+NAV = [("index.html", "Home"), ("shop.html", "Products"), ("brands.html", "Brands"), ("deals.html", "Deals"),
        ("myshop.html", "My Shop")]  # Contact us is in the footer
 
 
@@ -575,20 +575,13 @@ def layout(file, title, description, body, current, root="", header_search=True)
 <footer class="footer">
   <div class="footer-inner">
     <nav class="footer-links" aria-label="Footer">
-      <a href="{r}shop.html">Shop</a>
-      <a href="{r}deals.html">Deals</a>
-      <a href="{r}myshop.html">My Shop</a>
-      <a href="{r}brands.html">Brands</a>
-      <a href="{r}search.html">Search</a>
-      <a href="{r}for-brands.html#medals">How medal ratings work</a>
-      <a href="{r}for-brands.html">For brands and retailers</a>
       <a href="{r}about.html">About us</a>
+      <a href="{r}for-brands.html">For brands and retailers</a>
       <a href="{r}contact.html">Contact us</a>
       <a href="{r}contact.html#feedback">Feedback</a>
     </nav>
-    <p class="footer-social">Follow us: {social_footer()}</p>
-    <p class="disclosure">We may earn a small commission when you buy through some of our links. It never affects a medal rating. Brand names and logos belong to their owners.</p>
-    <p class="copy">© 2026 BuyBritish</p>
+    <p class="footer-social">{social_footer()}</p>
+    <p class="copy">© {datetime.now().year} BuyBritish</p>
   </div>
 </footer>
 <script src="{r}site.js?v={ASSET_V}" defer></script>
@@ -797,7 +790,7 @@ def category_page(key, cfg, sections, checked):
                          f'aria-pressed="false">{esc(t)} <span class="n">{n}</span></button>' for t, n in tag_counts.items())
         groups += (f'<h3 id="f-tags">{esc(cfg.get("tags_title", "More filters"))}</h3>'
                    f'<div class="filters" role="group" aria-labelledby="f-tags">{tchips}</div>')
-    body = [f'''  <p class="crumb"><a href="shop.html">Shop</a> / {esc(cfg["title"])}</p>
+    body = [f'''  <p class="crumb"><a href="shop.html">Products</a> / {esc(cfg["title"])}</p>
   <h1>{esc(cfg["title"])}</h1>
   <p class="lede">{esc(cfg["intro"])} {total} products in stock, each with a medal rating showing how British it is.</p>
   {"".join(brand_panel(b) for b in brands) if len(brands) <= 4 else producers_note(brands)}
@@ -1028,6 +1021,7 @@ def myshop_page():
     <section id="ms-sale" hidden>
       <div class="rail-head"><div><p class="kicker">From your brands and saves</p><h2>On sale now</h2></div><a class="text-link" href="deals.html">All deals ›</a></div>
       <ul class="promos" id="ms-promos"></ul>
+      <p class="note" id="ms-promo-note" hidden>We may earn a small commission when you buy through offer links. It never affects a medal rating.</p>
       <ul class="grid" id="ms-sale-grid"></ul>
       <button type="button" class="btn btn-navy ms-more" id="ms-sale-more" hidden>Show more</button>
     </section>
@@ -1087,7 +1081,7 @@ def deals_page(shops, checked, today):
     body = f'''  <p class="crumb"><a href="index.html">Home</a> / Deals</p>
   <h1>Deals on British brands</h1>
   <p class="lede">Current offers and reduced prices from the British brands and retailers we list, each with a medal rating. Updated every morning: offers disappear when they end, and products drop off once they're back to full price.</p>
-  <p class="note">Was-prices and offers are as given by each retailer; we don't set them. Prices checked {checked:%-d %B %Y}, delivery not included. Check the price at the store before you buy.</p>
+  <p class="note">We may earn a small commission when you buy through the links on this page. It never affects a medal rating. Was-prices and offers are as given by each retailer; we don't set them. Prices checked {checked:%-d %B %Y}, delivery not included. Check the price at the store before you buy.</p>
   <div class="deal-tools">
     {f'<div class="select-wrap deal-select"><label class="sr-only" for="deal-cat">Category</label><select id="deal-cat"><option value="">All categories</option>{cat_opts}</select></div>' if cats else ""}
     <div class="filters" role="group" aria-label="Medal rating">{tier_btns}</div>
@@ -1134,12 +1128,12 @@ def offers_strip(shops, today):
 
 
 def shop_page(pages, counts):
-    body = f'''  <p class="kicker">Shop</p>
-  <h1>Shop British</h1>
+    body = f'''  <p class="kicker">Products</p>
+  <h1>British products</h1>
   <p class="lede">Browse products from British brands. Every product carries a medal rating showing how British it is, and a link to buy it from the retailer.</p>
   {category_tiles(pages, counts)}
   <p class="note">We are adding retailers category by category. A product is only listed once we have checked where its brand is based and where it is made. <a href="for-brands.html#medals">How medal ratings work</a></p>'''
-    return layout("shop.html", "Shop British brands | BuyBritish", "Browse products from British brands, each with a medal rating showing how British it is.", body, "shop.html")
+    return layout("shop.html", "British products | BuyBritish", "Browse products from British brands, each with a medal rating showing how British it is.", body, "shop.html")
 
 
 SORTS = [("most_british", "Most British first"), ("price_asc", "Price: low to high"), ("price_desc", "Price: high to low"),
@@ -1228,7 +1222,7 @@ def product_page(c, related, checked):
 {chr(10).join(card_html(r, root) for r in related)}
     </ul>
   </section>'''
-    body = f'''  <p class="crumb"><a href="{root}shop.html">Shop</a> / <a href="{root}{cfg["file"]}">{esc(cfg["title"])}</a> / <a href="{root}{cfg["file"]}#{slug(c["section"])}">{esc(c["section"])}</a> / {esc(name)}</p>
+    body = f'''  <p class="crumb"><a href="{root}shop.html">Products</a> / <a href="{root}{cfg["file"]}">{esc(cfg["title"])}</a> / <a href="{root}{cfg["file"]}#{slug(c["section"])}">{esc(c["section"])}</a> / {esc(name)}</p>
   <section class="product">
     <div class="product-image"><img src="{esc(image(c["image_url"], 900))}" alt="{esc(name)}" width="900" height="900"></div>
     <div class="product-info">
@@ -1335,7 +1329,7 @@ def brand_directory(makers):
 </li>''')
         groups.append(f'<section class="brand-group" data-letter="{l}"><h2 id="letter-{"0" if l == "#" else l}">{l}</h2>'
                       f'<ul class="brand-list">\n{chr(10).join(items)}\n</ul></section>')
-    body = f'''  <p class="crumb"><a href="shop.html">Shop</a> / Brands</p>
+    body = f'''  <p class="crumb"><a href="index.html">Home</a> / Brands</p>
   <h1>Brands</h1>
   <p class="lede">{len(makers)} British brands on BuyBritish, each with a medal rating showing how British it is. Search, or pick a letter, then choose a brand to see everything it makes.</p>
   <div class="brand-tools">
@@ -1478,7 +1472,8 @@ def brands_page(counts):
     <h2>Get in touch</h2>
     <p>To have your products listed, to correct a listing, or to send us evidence of where your products are made, email <a class="email-link" href="mailto:hello@buybritish.co">hello@buybritish.co</a>.</p>
     <p>If you think a medal rating is wrong, for your brand or anyone else's, tell us and we will review it.</p>
-  </section>'''
+  </section>
+  <p class="disclosure-note">We may earn a small commission when you buy through some of our links. It never affects a medal rating. Brand names and logos belong to their owners.</p>'''
     return layout("for-brands.html", "For brands and retailers | BuyBritish",
                   "How BuyBritish works for brands and retailers: medal ratings and how partner products appear.",
                   body, "")
@@ -1521,7 +1516,8 @@ def about_page():
   <section class="cta-band">
     <h2>See what's in the shop</h2>
     <a class="btn btn-red" href="shop.html">Start browsing</a>
-  </section>'''
+  </section>
+  <p class="disclosure-note">We may earn a small commission when you buy through some of our links. It never affects a medal rating. Brand names and logos belong to their owners.</p>'''
     return layout("about.html", "About us | BuyBritish",
                   "BuyBritish helps consumers discover British retailers, British brands and UK-made products.",
                   body, "about.html")
@@ -1539,8 +1535,19 @@ def social_list():
                      for n, h, u in SOCIALS)
 
 
+SOCIAL_ICONS = {
+    "Instagram": '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>'
+                 '<circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/>',
+    "TikTok": '<path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+              '<path d="M13.5 3.2c.4 2.6 2.4 4.6 5.2 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    "YouTube": '<path fill-rule="evenodd" fill="currentColor" d="M2.4 7.6C2.6 6 3.8 4.9 5.4 4.8 7.6 4.6 9.8 4.5 12 4.5s4.4.1 6.6.3c1.6.1 2.8 1.2 3 2.8.2 1.5.3 2.9.3 4.4s-.1 2.9-.3 4.4c-.2 1.6-1.4 2.7-3 2.8-2.2.2-4.4.3-6.6.3s-4.4-.1-6.6-.3c-1.6-.1-2.8-1.2-3-2.8C2.2 14.9 2.1 13.5 2.1 12s.1-2.9.3-4.4zM10 8.8v6.4l5.6-3.2z"/>',
+    "X": '<path d="M4 4l16 16M20 4L4 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+}
+
+
 def social_footer():
-    return " · ".join(f'<a href="{u}" rel="me noopener" target="_blank">{n}</a>' for n, _, u in SOCIALS)
+    return "".join(f'<a href="{u}" rel="me noopener" target="_blank" aria-label="BuyBritish on {n}" title="{n}">'
+                   f'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">{SOCIAL_ICONS[n]}</svg></a>' for n, _, u in SOCIALS)
 
 
 def contact_page():
@@ -1649,6 +1656,7 @@ p{margin:0 0 12px}
 .rail::-webkit-scrollbar{display:none}
 .rail .card{flex:0 0 250px;scroll-snap-align:start}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.grid > li{min-width:0}
 .card a,.tile a{display:flex;flex-direction:column;height:100%;background:var(--white);border-radius:var(--radius);overflow:hidden;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
 .card a:hover,.tile a:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(11,37,69,.14)}
 a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2px}
@@ -1854,7 +1862,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .rail{margin:0 -16px;padding:4px 16px 16px;scroll-padding:0 16px}
 .rail .card{flex-basis:220px}
 .rail-btn{display:none}
-.grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card-body{padding:10px 10px 12px}
 .name{font-size:.98rem}
 .chips{top:8px;left:8px}
@@ -1923,8 +1931,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .socials a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:var(--tile);color:var(--navy);text-decoration:none;border:1px solid var(--border)}
 .socials a:hover{background:var(--navy);color:#fff}
 .socials a span{font-size:.85rem;opacity:.8}
-.footer-social{margin:12px 0 0;font-size:.9rem;color:#fff}
-.footer-social a{color:#fff;font-weight:600}
+.footer-social{display:flex;justify-content:center;gap:14px;margin:6px 0 14px}
+.footer-social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#fff;border:1.5px solid rgba(255,255,255,.45);transition:background .15s,border-color .15s}
+.footer-social a:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.disclosure-note{max-width:680px;margin:28px auto 8px;text-align:center;font-size:.82rem;color:var(--muted)}
 
 .feedback-card{margin-top:24px;scroll-margin-top:16px}
 #feedback-form{display:flex;flex-direction:column;gap:6px;max-width:640px;margin-top:12px}
@@ -1974,7 +1984,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .ends.soon{color:var(--red-text)}
 .deal-grid{margin-bottom:6px}
 .deal-grid li[hidden]{display:none}
-.deal-all{display:inline-block;margin-top:14px;font-weight:700}
+.deal-all{display:inline-block;margin-top:14px;font-weight:700;white-space:normal}
 .offer-tile a{display:flex;flex-direction:column;gap:8px;height:100%;padding:18px;text-decoration:none;color:var(--ink)}
 .offer-tile .chips{position:static;display:flex;flex-direction:row;gap:6px;flex-wrap:wrap}
 .offer-shop{font-family:var(--serif);font-weight:700;font-size:1.15rem}
@@ -1988,7 +1998,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .deal-head .chip-row{justify-content:flex-start}
 .deal-select{min-width:0;flex:1 1 140px}
 .deal-tools{gap:8px}
-.deal-tools .filters{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.deal-tools .filters{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;flex:1 1 100%}
 .deal-tools .filter{flex:none;min-height:36px}
 .rail .offer-tile{flex:0 0 210px}
 }
@@ -2052,15 +2062,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #6FB7FF;outline-offset:2p
 .ms-empty{padding:20px}
 }
 @media (max-width:480px){
-.nav-myshop .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nav-links{max-width:100%;overflow-x:auto;scrollbar-width:none;gap:0}
 .nav-links::-webkit-scrollbar{display:none}
-.nav-links a{padding:6px 7px;font-size:.88rem}
+.nav-links a{padding:6px 6px;font-size:.88rem}
 .nav-myshop{gap:3px}
 .nav-count{min-width:17px;height:17px;padding:0 4px;font-size:.68rem}
 }
 @media (max-width:374px){
-.nav-links a{padding:5px 5px;font-size:.8rem}
+.nav-links a{padding:5px 4px;font-size:.78rem}
+.nav-count{min-width:15px;height:15px;font-size:.62rem}
 .nav-heart{width:16px;height:16px}
 }
 """
@@ -2811,6 +2821,7 @@ JS = r"""(function () {
     var myPromos = promos.filter(function (p) { return p.k.some(function (k) { return follows[k]; }); }).map(promoCard).join('');
     document.getElementById('ms-promos').innerHTML = myPromos;
     document.getElementById('ms-promos').hidden = !myPromos;
+    document.getElementById('ms-promo-note').hidden = !myPromos;
     document.getElementById('ms-sale-grid').innerHTML = sale.slice(0, shownSale).map(function (p) { return window.bbCard(p, ''); }).join('');
     document.getElementById('ms-sale-more').hidden = sale.length <= shownSale;
     document.getElementById('ms-sale').hidden = !sale.length && !myPromos;
