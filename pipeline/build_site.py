@@ -1258,9 +1258,10 @@ def product_page(c, related, checked):
         </div>
       </div>
       {sizes}
-      <p class="note">Price checked {checked:%-d %B %Y}.{' We may earn a small commission when you buy through this link. It never affects a medal rating.' if affiliate else ''}</p>
+      <p class="note">Price checked {checked:%-d %B %Y}.</p>
     </div>
-  </section>{more}'''
+  </section>{more}
+  {'<p class="disclosure-note">We may earn a small commission when you buy through the store link on this page. It never affects a medal rating.</p>' if affiliate else ''}'''
     return layout(f'p/{c["slug"]}.html', f'{name} by {b["name"]} | BuyBritish',
                   (desc or name)[:155], body, "shop.html", root=root)
 
