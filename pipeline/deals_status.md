@@ -1,8 +1,8 @@
-# Deals status (1 January 2027)
+# Deals status (2 January 2027)
 
-Awin returned 24 active offers for joined programmes (6 voucher codes).
+Awin returned 23 active offers for joined programmes (6 voucher codes).
 
-8 shops, 161 reduced products, 7 promotions.
+8 shops, 160 reduced products, 7 promotions.
 
 | Promotions shown by source | Count |
 |---|---:|
@@ -10,7 +10,7 @@ Awin returned 24 active offers for joined programmes (6 voucher codes).
 
 | Promotions skipped | Count |
 |---|---:|
-| not a discount (range launches, payment options, delivery, gift guides) | 8 |
+| not a discount (range launches, payment options, delivery, gift guides) | 7 |
 | needs a voucher code | 6 |
 | sign-up offer (the discount comes as a code) | 3 |
 
